@@ -257,7 +257,7 @@ if (!timelineOpen)
     // replacing a track starts from the same spot, before the countdown so it's spent there. reads the old samples, take clears them
     else if (OptOn(Opt.TeleportOnRecord) && HasRecording())
     {
-        ReadTrackSample(focusedTrack, Max(-recStart, 0)); // its first sample on the timeline, a slid track can start before frame 0
+        ReadTrackSample(focusedTrack, 0);
         TeleportFacing(readPos, LookDir(readLook));
     }
     currFrame = target; // the other bots show the frame the take starts at

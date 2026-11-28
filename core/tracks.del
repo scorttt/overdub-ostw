@@ -26,7 +26,7 @@ Number TRIM_MAX_LOAD: 125; // server load % the cut waits under between chunks, 
 Number MarkerStart(Number t, Player p = local): p.trimming && t == p.focusedTrack ? p.trimStart : TrackStart(t, p);
 Number MarkerEnd(Number t, Player p = local): p.trimming && t == p.focusedTrack ? p.trimEnd : TrackEnd(t, p);
 
-Boolean TrimChanged(Player p = player): p.trimStart != Max(p.recStart, 0) || p.trimEnd != p.recStart + p.recFrames;
+Boolean TrimChanged(Player p = player): p.trimStart != p.recStart || p.trimEnd != p.recStart + p.recFrames;
 
 // what can be clicked in trim mode: playback, Delete Track and the trim button
 Boolean TrimAllows(Number | Ctrl id): id <= Ctrl.NextFrame || [Ctrl.Track, Ctrl.Trim, Ctrl.Loop].Contains(id);
@@ -44,10 +44,9 @@ void LoadTrack(in Number t)
     recStart = trackStart[t];
     recFrames = trackFrames[t];
 }
-// a track slid before frame 0 counts its whole length, so it can always slide back
 void UpdateTimelineFrames() playervar "track - update timeline frames"
 {
-    timelineFrames = SortedArray(TRACK_IDS.Map(t => TrackFrames(t, player) + Max(TrackStart(t, player), 0)), Curr()).Last;
+    timelineFrames = SortedArray(TRACK_IDS.Map(t => TrackEnd(t, player)), Curr()).Last;
     trimStart = Clamp(trimStart, 0, timelineFrames);
     trimEnd = Clamp(trimEnd, trimStart, timelineFrames);
     currFrame = Clamp(currFrame, trimStart, trimEnd);
@@ -129,15 +128,14 @@ void PasteTrack(Number t!) playervar "track - paste"
     SpawnIdleTrackBot(tickJ);
 }
 
-// cuts the focused track down to trimStart until trimEnd and ends trim mode. a cut at the start shifts every chunk. its first frame on
-// the timeline as the start cuts nothing, not even a part slid before frame 0
+// cuts the focused track down to trimStart until trimEnd and ends trim mode. a cut at the start shifts every chunk
 void TrimTrack() playervar "track - trim"
 {
     StopAll();
 
     tracksBusy = true; // track is staged in recTake over a few ticks
 
-    Number k! = trimStart > Max(recStart, 0) ? trimStart - recStart : 0; // samples cut from the start
+    Number k! = trimStart - recStart; // samples cut from the start
     Number q! = Floor(k / CHUNK_SIZE);
     Number r! = k % CHUNK_SIZE;
     Number n! = trimEnd - recStart - k; // samples kept

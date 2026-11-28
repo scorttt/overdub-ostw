@@ -320,7 +320,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
                 optionsMenuOpen = false;
                 trimStartWas = trimStart;
                 trimEndWas = trimEnd;
-                trimStart = Max(recStart, 0);
+                trimStart = recStart;
                 trimEnd = recStart + recFrames;
                 currFrame = Clamp(currFrame, trimStart, trimEnd);
                 trimming = true;

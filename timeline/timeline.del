@@ -121,8 +121,8 @@ Boolean IsDragging(Player p = local): p.dragTarget != Drag.None;
 Number FrameToFraction(Number f, Player p = local): f / p.timelineView;
 Number FrameToTrackX(Number f, Player p = local):   FrameToFraction(f, p) * TRACK_WIDTH - TRACK_HALF;
 Number TrackXToFrame(Number x, Player p = local):   Floor(p.timelineView * NormalizedRange(Clamp(x, -TRACK_HALF, TRACK_HALF), -TRACK_HALF, TRACK_HALF));
-// track labels sit between their brackets, halfway from its start (0 when before frame 0) to its end
-Number TrackLabelFrame(Number t, Player p = local): (Max(TrackStart(t, p), 0) + TrackEnd(t, p)) / 2;
+// track labels sit between their brackets, halfway from its start to its end
+Number TrackLabelFrame(Number t, Player p = local): TrackStart(t, p) + TrackFrames(t, p) / 2;
 
 Number TrimStartX(Player p = local):                FrameToTrackX(p.trimStart, p);
 Number TrimEndX(Player p = local):                  FrameToTrackX(p.trimEnd, p);
@@ -295,7 +295,7 @@ globalvar Number[] markerTracks!;
 playervar Number markerTop!; // CursorShownNow() when the focused track's marker was last put on top
 
 // track labels and their start (s = 0) and end (s = 1) brackets on the tl bar exist while it has frames and the tl is open or closing, hidden texts cost some client performance
-// starts before frame 0 shows at 0. the focused tracks are made again when the cursor is, over the other tracks, the previous ones go after
+// the focused tracks are made again when the cursor is, over the other tracks, the previous ones go after
 rule: "track markers"
 Event.OngoingPlayer
 if (player == host)
@@ -327,9 +327,9 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
                 CreateInWorldText(
                     VisibleTo:      TimelineVisible() && local.trackFrames[Once(tickJ)] > 0 ? local : null,
                     Header:         tickK != 1 ? "[" : "]",
-                    Position:       UiPos(FrameToTrackX(Max(local.trimming && Once(tickJ) == local.focusedTrack
+                    Position:       UiPos(FrameToTrackX(local.trimming && Once(tickJ) == local.focusedTrack
                                                         ? [local.trimStart, local.trimEnd][Once(tickK)]
-                                                        : TrackStart(Once(tickJ)) + Once(tickK) * TrackFrames(Once(tickJ)), 0)), Ui.Seeker, 0.0080),
+                                                        : TrackStart(Once(tickJ)) + Once(tickK) * TrackFrames(Once(tickJ))), Ui.Seeker, 0.0080),
                     Scale:          1.90,
                     TextColor:      local.trimming
                                         ? local.focusedTrack == Once(tickJ)
@@ -363,7 +363,7 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
     LoopIfConditionIsTrue();
 }
 
-// each track's start (t) and end (t + MAX_TRACKS) frame and timestamp, a start before frame 0 is 0
+// each track's start (t) and end (t + MAX_TRACKS) frame and timestamp
 playervar String[] trackTimes;
 playervar Number[] timeFrames; // plain, a slide changes it every tick
 playervar Number[] timeTexts!;
@@ -373,9 +373,9 @@ rule: "track times"
 Event.OngoingPlayer
 if (timelineOpen)
 if (!recording)
-if (TRACK_IDS.IsTrueForAny(t => Max(MarkerStart(t, player), 0) != timeFrames[t] || MarkerEnd(t, player) != timeFrames[t + MAX_TRACKS]))
+if (TRACK_IDS.IsTrueForAny(t => MarkerStart(t, player) != timeFrames[t] || MarkerEnd(t, player) != timeFrames[t + MAX_TRACKS]))
 {
-    timeFrames = TRACK_IDS.Map(t => Max(MarkerStart(t, player), 0)).Append(TRACK_IDS.Map(t => MarkerEnd(t, player)));
+    timeFrames = TRACK_IDS.Map(t => MarkerStart(t, player)).Append(TRACK_IDS.Map(t => MarkerEnd(t, player)));
     trackTimes = timeFrames.Map(f => FormattedFrameToSec(f));
     MinWait();
     LoopIfConditionIsTrue();
