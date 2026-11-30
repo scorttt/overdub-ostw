@@ -89,7 +89,7 @@ class Track:
         self.b = [0] * n; self.tx = [0.0] * n; self.tz = [0.0] * n
 
 
-# ---- the import's reading, like import.del. an export's text into importData entries, each a list of trees ----
+# the import's reading, like import.del. an export's text into importData entries, each a list of trees
 def strings_of(rule):
     # flat strings or trees, either way the strings in written order are the stream
     # the map and the heroes' names follow the data
@@ -239,8 +239,8 @@ class Reader:
         return self.va[c][i] + (self.vb[c][i] - self.va[c][i]) * u
 
 
-# ---- plain: the decoded samples as plain Workshop arrays, laid out like Overdub stores them. for checking an export's contents
-# in an empty lobby, not for other modes to read ----
+# plain: the decoded samples as plain Workshop arrays, laid out like Overdub stores them. for checking an export's contents
+# in an empty lobby, not for other modes to read
 PLAIN_CHUNK = 125           # samples per chunk, Overdub's CHUNK_SIZE
 PLAIN_RULE_CHARS = 90000    # a rule can't be pasted above ~98 KB
 
@@ -311,7 +311,7 @@ def write_plain(path, stamp, map_name, trim, tracks):
           f" (the element cap is 32,768). Global variables 0 to {len(names) - 1}: {', '.join(names)}")
 
 
-# ---- read: decode an export alone, one line of stats per track ----
+# read: decode an export alone, one line of stats per track
 def read_export(path, dump, plain=""):
     txt = read_text(path)
     stamp = first(r"\[IMPORT (\d+)\]", txt)
@@ -371,7 +371,7 @@ def read_export(path, dump, plain=""):
         write_plain(plain, stamp, map_name, trim, plain_tracks)
 
 
-# ---- source: old per-frame format ----
+# source: old per-frame format
 def load_source(path):
     if path.lower().endswith(".csv"):
         return load_csv(path)
@@ -411,8 +411,8 @@ def load_source(path):
     return src, stamp, map_name, focus, count, trim_s, trim_e
 
 
-# ---- source: a --dump csv of every frame (track, frame, buttons, x y z, yaw, pitch, health, throttle x z). heroes, teams
-# and starts aren't in it ----
+# source: a --dump csv of every frame (track, frame, buttons, x y z, yaw, pitch, health, throttle x z). heroes, teams
+# and starts aren't in it
 def load_csv(path):
     rows = {}
     for line in read_text(path).splitlines()[1:]:
@@ -430,7 +430,7 @@ def load_csv(path):
     return src, 0, "", 0, len(src), 0, max(T.n for T in src)
 
 
-# ---- optional tiling: each new track runs through the source tracks back to back from a different one ----
+# optional tiling: each new track runs through the source tracks back to back from a different one
 def tile(src, tracks, frames):
     tiled = []
     for k in range(tracks):
@@ -446,7 +446,7 @@ def tile(src, tracks, frames):
     return tiled
 
 
-# ---- encode, the same steps as export.del ----
+# encode, the same steps as export.del
 # a Packed2 facing key that isn't absolute, st its deltas in steps and pd the last facing key's. its values, 1 char each
 def look_key(gap, st, pd):
     ry = st[0] - pd[0]; rp = st[1] - pd[1]
@@ -593,8 +593,8 @@ class Encoder:
         return "".join(self.chars)
 
 
-# ---- rules: IMPORT_ARRAY trees per rule. a tree's strings are filled in the order it reads them, which is also the order
-# they're written in: outer text (119 chars, then its 3 slots) first ----
+# rules: IMPORT_ARRAY trees per rule. a tree's strings are filled in the order it reads them, which is also the order
+# they're written in: outer text (119 chars, then its 3 slots) first
 def tree(t):
     mids = []
     for m in range(3):
@@ -626,7 +626,7 @@ def rules_text(enc, src, count, stamp, map_name):
     return "".join(line + os.linesep for line in lines), total
 
 
-# ---- decode the written file like import.del and compare with the source ----
+# decode the written file like import.del and compare with the source
 def check(path, orig, dump):
     ent = read_entries(read_text(path))
     trees = sum(len(ent[e]) for e in range(len(ent)))

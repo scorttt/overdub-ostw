@@ -18,10 +18,8 @@ Number LOOP_LEAD: CORRECT_LEAD + 2;
 // bots lead into the start before the wrap, so the playhead doesn't wait there
 Boolean SeamlessLoop(): loopPlayback && trimEnd - trimStart > LOOP_LEAD * 2 && !firstPerson;
 
-// frames come from the time like recording does, a tick skipped under load moves the playhead on by more than 1
-// clock is set once and not added to every tick, the rounding of each add made the playhead stall or jump a frame
-// "play start snap" sets playClock CORRECT_LEAD frames back, so the playhead waits that many ticks while the bots' forced positions
-// lead in (BotClockFrame). anything else that moves the playhead (even during playback) also sets playClock
+// the playhead comes from Time() against one anchored playClock, adding to a clock every tick made it stall or jump a frame
+// "play start snap" sets playClock CORRECT_LEAD frames back so the bots lead in, anything that moves the playhead sets it too
 rule: "play"
 Event.OngoingPlayer
 if (playMode == PlayMode.Play)
@@ -32,10 +30,12 @@ if (currFrame < trimEnd)
         playClockFrame = Near((Time() - playClock) / delta);
         currFrame = Max(currFrame, Min(playClockFrame, trimEnd));
         tickI = SeamlessLoop() && currFrame > trimEnd - LOOP_LEAD ? trimEnd - trimStart + 1 : 0;
+
         if (tickI != playLoopShift)
             playLoopShift = tickI;
         MinWait();
     }
+
     // not at the wrap, "playback range end" clears it in the tick it moves the playhead
     if (playMode != PlayMode.Play)
         playLoopShift = 0;
@@ -65,6 +65,7 @@ if (playMode == PlayMode.Rewind ? currFrame <= trimStart : currFrame >= trimEnd)
             orbiting = false;
             FirstPersonDetach();
         }
+
         StopAll();
     }
 }
@@ -81,11 +82,13 @@ playervar Boolean[] snapIgnore; // track busy for the entire snap window (e.g. s
 void SampleState(Number t!, Number f!) playervar "playback - sample state"
 {
     tickK = f - TrackStart(t, player); // ReadTrackSample uses tickI and tickJ
+
     if (!TrackPlays(t) || tickK < 0 || tickK >= TrackFrames(t, player))
     {
         snapState = Snap.None;
         return;
     }
+
     ReadTrackSample(t, tickK);
     snapState = readCtrl.Y % Bit.Ground >= Bit.UsingAb1 ? Snap.Busy : Snap.Idle; // any ability in use
 }
@@ -94,6 +97,7 @@ void SampleState(Number t!, Number f!) playervar "playback - sample state"
 void CheckTracksBusy(Number f!) playervar "playback - check busy tracks"
 {
     snapState = Snap.None;
+
     for (Number t! = 0; t < MAX_TRACKS && snapState != Snap.Busy; t++)
     {
         if (!snapIgnore[t])
@@ -113,15 +117,18 @@ if (playMode == PlayMode.Starting)
     Number lowest! = Max(trimStart, chosen - SNAP_MAX);
 
     snapIgnore = [];
+
     for (Number t! = 0; t < MAX_TRACKS; t++)
     {
         Boolean steady! = true;
+
         // a track outside the window has no state in it, scanning it would read the whole window and would wait for nothing
         if (TrackPlays(t) && TrackStart(t, player) <= chosen && TrackEnd(t, player) > lowest)
         {
             for (Number i! = chosen; i >= lowest && steady; i--)
             {
                 SampleState(t, i);
+
                 if (snapState == Snap.Idle)
                     steady = false;
 
@@ -129,10 +136,12 @@ if (playMode == PlayMode.Starting)
                     MinWait();
             }
         }
+
         snapIgnore[t] = steady;
     }
 
     CheckTracksBusy(f);
+
     while (snapState == Snap.Busy && f > lowest)
     {
         f--;
@@ -163,6 +172,7 @@ if (playMode == PlayMode.Starting)
         playLoopShift = 0;
         playMode = PlayMode.Play;
     }
+
     snapRestart = false;
 }
 

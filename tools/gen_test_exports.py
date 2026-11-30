@@ -73,7 +73,7 @@ def soldiers():
     return src
 
 
-# ---- edge cases ----
+# edge cases
 def edge():
     rnd = random.Random(7)
     base = soldiers()[0]

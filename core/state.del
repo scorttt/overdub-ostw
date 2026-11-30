@@ -47,7 +47,7 @@ void StopAll() playervar "stop all playback"
 {
     playbackActive = false;
     playMode = PlayMode.None;
-    firstPersonPaused = PlayMode.None; // stopped FOR REAL, closing the timeline doesnt resume
+    firstPersonPaused = PlayMode.None; // a full stop, closing the timeline doesnt resume it
 }
 
 void StopForSeek() playervar "stop for seek"

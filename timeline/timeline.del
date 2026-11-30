@@ -105,7 +105,7 @@ String FormattedFrameToSec(Number f): <"<0><1>",
                                             f >= FRAMES_PER_MINUTE // minutes, and the seconds' leading 0
                                                 ? <"<0>:<1>", Floor(FrameToSeconds(f) / 60), FrameToSeconds(f) % 60 < 10 ? "0" : "">
                                                 : "",
-                                            FrameToSeconds(f) % 60 + 0.0001>; // miliseconds, add small offset so overwatch doesnt hide decimal. this is stupid
+                                            FrameToSeconds(f) % 60 + 0.0001>; // seconds, the small offset keeps the game from hiding the decimals
 
 // FormattedFrameToSec(tickK) into frameText, so server-side labels share one copy of it
 playervar String frameText!;
@@ -204,6 +204,7 @@ rule: "create timeline text"
 
     // the playhead (s = 0) on the bar, the trim start (1) and end (2) handles above it
     for (Number s! = 0; s < 3; s++)
+    {
         CreateInWorldText(
             VisibleTo:      TimelineVisible() && TimelineHasFrames(local) && !local.recording && (Once(s) == 0 || !local.trimming) ? local : null, // the brackets are the trim handles in trim mode
             Header:         s == 0 ? "┃" : "▼",
@@ -213,6 +214,7 @@ rule: "create timeline text"
             Reevaluation:   InworldTextRev.VisibleToAndPosition,
             Clipping:       Clipping.DoNotClip,
             Spectators:     Spectators.VisibleNever);
+    }
 
     CreateInWorldText(
         VisibleTo:      TimelineVisible() && local.playMode >= PlayMode.Rewind ? local : null,
@@ -254,8 +256,7 @@ void CreateCursor() "tl - create cursor"
 playervar Number cursorShown!;
 Number CursorShownNow(): timelineOpen + 2 * trackMenuOpen + 4 * OptionsShown() + 8 * focusedTrack + 128 * TrackCount();
 
-// texts that appear after the cursor is drawn over it, so recreate the cursor once text visibilty changes or creation happens
-// waits a tick so "track markers" has put the focused track's marker on top first
+// texts that appear later draw over the cursor, so it's remade then, a tick late so the focused track's marker is on top first
 rule: "cursor on top"
 Event.OngoingPlayer
 if (cursorShown != CursorShownNow())
@@ -263,6 +264,7 @@ if (cursorShown != CursorShownNow())
     cursorShown = CursorShownNow();
 
     MinWait();
+
     if (timelineOpen)
         CreateCursor();
 
@@ -294,14 +296,14 @@ globalvar Number[][] markerTexts!; // each track's label and bracket ids, while 
 globalvar Number[] markerTracks!;
 playervar Number markerTop!; // CursorShownNow() when the focused track's marker was last put on top
 
-// track labels and their start (s = 0) and end (s = 1) brackets on the tl bar exist while it has frames and the tl is open or closing, hidden texts cost some client performance
-// the focused tracks are made again when the cursor is, over the other tracks, the previous ones go after
+// track labels and brackets exist while a track has frames and the timeline shows, the focused track's are remade on top with the cursor
 rule: "track markers"
 Event.OngoingPlayer
 if (player == host)
 if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)) != markerTracks.Contains(t)) || markerTop != CursorShownNow())
 {
     markerTop = CursorShownNow();
+
     for (tickJ = 0; tickJ < MAX_TRACKS; tickJ++) // DestroyTexts counts with tickI
     {
         if (trackFrames[tickJ] > 0 && (timelineOpen || closing) && (!markerTracks.Contains(tickJ) || (tickJ == focusedTrack && timelineOpen)))
@@ -404,6 +406,7 @@ if (timelineOpen)
             ids += LastTextID();
         }
     }
+
     DestroyTexts(timeTexts); // after, so nothing blinks
     timeTexts = ids;
 
@@ -415,6 +418,7 @@ if (timelineOpen)
         DestroyTexts(timeTexts);
         timeTexts = [];
     }
+
     LoopIfConditionIsTrue();
 }
 
@@ -455,6 +459,7 @@ if (!IsReloadHeld()) // reload + interact x2 is the recording keybind
     hovered = Ctrl.None;
 
     timelineOpen = !timelineOpen;
+
     if (timelineOpen)
     {
         facingX = HorizontalAngleFromDirection(Facing());
@@ -475,6 +480,7 @@ if (!IsReloadHeld()) // reload + interact x2 is the recording keybind
 void CloseTimeline() playervar "tl - close"
 {
     recordArmed = false; // any other close cancels an armed take, it would start the countdown
+
     if (trimming) // only the trim button's confirmation cuts
         EndTrim();
     timelineOpen = false;

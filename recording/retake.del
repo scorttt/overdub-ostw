@@ -63,8 +63,8 @@ void PunchSpot() playervar "rec - retake spot"
         punchRing = WalkableBelow(punchPos);
     }
 
-    // sphere sits along the recorded aim from the player's eye height at the spot, backed off the first surface until it just touches it
-    // the samples are read, so the eye, aim end and side go in readPos, readLook and readCtrl, the head-on factor and distance in tickJ and tickK
+    // the sphere sits along the recorded aim from eye height, backed off the first surface it hits
+    // eye, aim end and side go in readPos, readLook and readCtrl, the head-on factor and distance in tickJ and tickK
     readPos = punchPos + EyePos() - PosOf();
     readLook = readPos + punchDir * PUNCH_AIM_DIST;
     tickJ = Max(Abs(Dot(punchDir, RayNormal(readPos, readLook, null))), 0.25); // 1 when nothing's hit, the normal then points back along the ray
@@ -75,7 +75,7 @@ void PunchSpot() playervar "rec - retake spot"
     Vector vert! = Cross(punchDir, readCtrl);
     
     for (tickI = 0; tickI < 4; tickI++)
-        tickK = Min(tickK, DistanceBetween(readPos, RayHit(readPos, readLook + [readCtrl, vert, readCtrl * -1, vert * -1][tickI], null)) / (1 + PUNCH_AIM_SIZE)); // shoot me in the head
+        tickK = Min(tickK, DistanceBetween(readPos, RayHit(readPos, readLook + [readCtrl, vert, readCtrl * -1, vert * -1][tickI], null)) / (1 + PUNCH_AIM_SIZE));
 
     punchAim = readPos + punchDir * tickK;
     punchAimR = tickK * PUNCH_AIM_SIZE;
@@ -96,6 +96,7 @@ void PunchRelease() playervar "rec - retake release"
     punchLiftReady = false;
     ApplyMovementState();
     Vector ground! = WalkableBelow(PosOf());
+
     if (DistanceBetween(Vector(PosOf().X, 0, PosOf().Z), Vector(ground.X, 0, ground.Z)) > PUNCH_POS_RADIUS)
         Teleport(player, ground);
 }
@@ -123,6 +124,7 @@ if (RetakeStart() - recStart != punchTpFrame)
     punchTpFrame = RetakeStart() - recStart;
     PunchSpot();
     Teleport(player, punchPos);
+
     if (punchAir)
         PunchLift();
     else if (punchHeld)
@@ -190,6 +192,7 @@ void PunchGo()
         return;
 
     TeleportFacing(punchPos, punchDir);
+
     if (punchAir)
     {
         punchHeld = false;
@@ -202,6 +205,7 @@ Event.OngoingPlayer
 if (punchGuides)
 {
     Any[] effects! = [];
+
     for (tickI = 0; tickI < PUNCH_RING_BEAMS; tickI++)
     {
         CreateBeamEffect(player, BeamType.BadBeam,
@@ -209,6 +213,7 @@ if (punchGuides)
             PunchInPlace() ? Color.Green : Color.White, EffectRev.VisibleToPositionRadiusAndColor);
         effects += LastCreatedEntity();
     }
+
     CreateEffect(player, Effect.Sphere, PunchInPlace() ? Color.Green : Color.White, punchPos + Vector(0, 0.1, 0), PUNCH_POS_RADIUS / 4, EffectRev.VisibleToPositionRadiusAndColor);
     effects += LastCreatedEntity();
     CreateEffect(player, Effect.Sphere, PunchAimed() ? Color.Green : Color.White, punchAim, punchAimR, EffectRev.VisibleToPositionRadiusAndColor);

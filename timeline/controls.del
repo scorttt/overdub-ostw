@@ -12,8 +12,7 @@ Number HIT_CONFIRM:    300; // confirmation screen, + button
 playervar Number hovered;   // hovered id
 playervar Number confirmId; // id clicked once and waiting for a second click, cleared when the cursor leaves it
 
-// "cursor hover" runs every tick while the timeline is open. its values are plain variables, ! values share one large
-// array per player and changing that array often lags bots on screen
+// "cursor hover" runs every tick while the timeline is open, so its values are plain: ! values share one array that lags bots when it changes often
 playervar Number hoverX;
 playervar Number hoverY;
 playervar Number hoverHit;    // hovered id this tick
@@ -37,9 +36,11 @@ if (timelineOpen)
         hoverY = CursorY(player);
 
         if (Abs(hoverX) > SCREEN_WIDTH || Abs(hoverY) > SCREEN_HEIGHT)
+        {
             SetFacing(Direction: DirectionFromAngles(
                 facingX - Clamp(hoverX, -SCREEN_WIDTH / 1.01, SCREEN_WIDTH / 1.01),
                 facingY - Clamp(hoverY, -SCREEN_HEIGHT / 1.01, SCREEN_HEIGHT / 1.01)));
+        }
     }
 
     hoverHit = Ctrl.None;
@@ -49,6 +50,7 @@ if (timelineOpen)
 
     // a playhead past the track's end retakes from its last frame
     tickJ = RetakeKeepsFrames() && RetakeInTrim() && RetakeHeroMatches();
+
     if (canRetake != tickJ)
         canRetake = tickJ;
 
@@ -94,6 +96,7 @@ if (timelineOpen)
         for (tickI = 0; tickI < optVisID.Length; tickI++)
         {
             tickJ = optVisID[tickI];
+
             if (Abs(hoverX - OPT_COL_X[OPT_COL[tickJ]]) < OPT_HIT_HALF_W
              && Abs(hoverY - optY[tickJ] - OPT_HIT_Y_OFFSET) < OptRows(tickJ) * OPT_SPACING / 2)
             {
@@ -122,6 +125,7 @@ if (timelineOpen)
     tipCtrl = hoverHit != Ctrl.None && hoverHit < HIT_TRACK ? hoverHit : recording ? Ctrl.Record : Ctrl.None;
 
     tickK = Drag.None; // hovered trim handle or track label
+
     if (dragTarget >= Drag.LHandle)
         tickK = dragTarget;
 

@@ -115,8 +115,7 @@ void ExpLog(String s!) playervar "export - log"
     DisableInspectorRecording();
 }
 
-// conditions and actions that open the rule for importData entry e. it runs unless a higher stamp is already loaded,
-// and a higher stamp than the loaded one clears the data first, so the parts of one export can run in any order
+// opens importData entry e's rule. it runs unless a higher stamp is loaded and clears older data, so parts run in any order
 void ExpRuleHead(Number e!) playervar "export - rule head"
 {
     ExpLog(<'*/ conditions { Global.importStamp <= <0>; } /*', expStamp>);
@@ -124,18 +123,15 @@ void ExpRuleHead(Number e!) playervar "export - rule head"
     ExpLog(<'*/ Global.importStamp = <0>; End; Set Global Variable At Index(importData, <1>, Array( /*', expStamp, e>);
 }
 
-// the previous string is logged, with what closes it in its tree. an inner string ending its outer one closes it, the
-// last of a tree closes the tree. a full importData entry ends its rule and the next entry starts a new one, the boundary
-// is on one line so the timestamps between lines stay inside rules. entries hold exactly IMPORT_ARRAY trees, the import
-// finds a char by its index
+// logs the previous string and what closes it. a full entry's rule ends on the line the next starts, keeping timestamps inside rules
+// entries hold exactly IMPORT_ARRAY trees, the import finds a char by its index
 void ExpPush()
 {
     if (expStrings > 0)
     {
         Number pos! = (expStrings - 1) % TREE_STRINGS;
-        // an outer string ends in "{0}{1}{2}". OSTW reads {0} in its own strings as a format slot, so the "{" are inserted.
-        // a Custom String fills {0}, {1}, {2} one after another, and a later slot also fills its token in text an earlier
-        // one inserted, so the "{" go in through {2}, the last. OSTW drops and renumbers slots its text doesnt use
+
+        // an outer string ends in "{0}{1}{2}", its "{" go in through {2}: OSTW would read them as slots, and later slots fill tokens earlier ones inserted
         if (ExpOuter(expStrings - 1))
             ExpLog(<'<0>Custom String(\"<1><2>0}<2>1}<2>2}\", /*', "*/ ", expPending, "{">);
         else if (pos != TREE_STRINGS - 1)
@@ -149,6 +145,7 @@ void ExpPush()
             ExpRuleHead(expStrings / (TREE_STRINGS * IMPORT_ARRAY));
         }
     }
+
     expPending = expLine;
     expLine = "";
     expStrings++;
@@ -163,6 +160,7 @@ void ExpAppend(String s!) playervar "export - append"
     while (true)
     {
         Number room! = (ExpOuter(expStrings) ? 119 : 128) - StringLength(expLine);
+
         if (StringLength(s) < room)
             break;
         expLine = expLine + StringSlice(s, 0, room);
@@ -183,13 +181,13 @@ void ExpPut(Number[] v, Number width) playervar "export - put"  // v and width p
     ExpAppend(s);
 }
 
-// ends the export's last rule: its part count, and the tracks' heroes ("Ana, Mei") by name in the importData entry after
-// the data. AllHeroes() is in hero GUID order, not release order, so a new hero can land before an exported one's index
+// ends the last rule: the part count, then the heroes by name ("Ana, Mei"), since AllHeroes() order shifts with new heroes
 void ExpEnd(in String heroes)
 {
     ExpLog(<'*/ Global.importParts = <0>; Set Global Variable At Index(importData, Global.importParts, Array( /*',
         Floor((expStrings - 1) / (TREE_STRINGS * IMPORT_ARRAY)) + 1>);
     String[] names! = StringSplit(heroes, ", ");
+
     for (Number k! = 0; k < names.Length; k++)
         ExpLog(<'*/ <0>Custom String(\"<1>\") /*', k == 0 ? "" : ", ", names[k]>);
     ExpLog("*/ )); } }");

@@ -44,11 +44,10 @@ if (!IsUsingUltimate())
     MinWait();
     LoopIfConditionIsTrue();
 }
+
 void ResetHeroConsumables() playervar "try to reset hero consumables"
 {
-    // might fail sometimes depending on hero because workshop is a pile of garbage fuck you blizzard
-
-    // only 2 clips as of writing but who knows what bullshit blizzard adds next
+    // heroes have at most 2 clips now, the other 2 are for ones added later
     SetAmmo(player, 0, MaxAmmo(player, 0));
     SetAmmo(player, 1, MaxAmmo(player, 1));
     SetAmmo(player, 2, MaxAmmo(player, 2));
@@ -76,7 +75,7 @@ void SetDamageHealingReceived(in Number percent)
 void CancelActions() playervar "cancel actions"
 {
     CancelPrimaryAction();
-    SetStatus(player, null, Status.Stunned, 0.01); // just in case the cancel didnt work
+    SetStatus(player, null, Status.Stunned, 0.01); // stops what the cancel misses
 }
 
 void TeleportFacing(in Vector pos, in Vector facing)

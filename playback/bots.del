@@ -15,7 +15,7 @@ playervar Number botTrack;
 playervar Number botFrame;      // last applied frame of a bot
 playervar Number botS;          // sample of the current frame
 playervar Number botButtons;    // bot held buttons in Sample.Ctrl.Y's bit order
-// read once per tick, and the buttons SetBotButtons holds. a plain variable because ! vars share an array per player and writing it every tick rereads the entire array. the rest of the sample is read whereever appropriate
+// read once per tick, and the buttons SetBotButtons holds. plain, ! values share one array per player that a write every tick resends
 playervar Number botBtn;
 playervar Vector botThrottle;
 playervar Vector botForcePos;
@@ -43,8 +43,7 @@ playervar Boolean botDead;      // bots only
 playervar Boolean botResetDue!;
 playervar Boolean botNamed!;    // bots only, forced to the track's name
 
-// playback reads a window of the track instead of storage or a whole copy: the chunk the bot is in and the start of the next one (the forced position aims up to correctLead frames ahead).
-// a whole 2 minute track per bot is too much to copy when multiple bots spawn at once, so a window moves every CHUNK_SIZE frames (2s)
+// playback reads a window of the track: the bot's chunk and the start of the next, a whole 2 minute copy per bot is too much at spawn
 playervar Sample[] botChunkA;      // chunk botWinC of the track
 playervar Vector[] botNextPos;     // the first correctLead positions of chunk botWinC + 1
 playervar Vector[] botNextLook;
@@ -57,12 +56,12 @@ Number CORRECT_LEAD: 7;
 // held buttons and abilities in use, which a dummy bot reads CORRECT_LEAD - 1 ahead
 Number BotLedBits(Number b): b % Bit.Ground;
 
-// frames the throttle reads ahead, delayed less than the position for some reason??
+// frames the throttle reads ahead, it lags less than the position
 Number THROTTLE_LEAD: 3;
 
 Number RETAP_FRAMES: 10;
 Number FIRST_PERSON_DEATH_WAIT: 30; // amount of frames the dead human waits for the recording to die where they did
-Number RESET_REST: 0.25; // seconds the playhead rests before a seeked bot's consumables are reset since idk how bad it is to reset consumables each time
+Number RESET_REST: 0.25; // seconds the playhead rests before a seeked bot's consumables are reset, instead of on every seeked frame
 
 // the sample at botS, always in the window's first chunk
 Vector BotPos(Player p = player): p.botChunkA[p.botS % CHUNK_SIZE].Pos;
@@ -71,7 +70,7 @@ Vector BotCtrl():     botChunkA[botS % CHUNK_SIZE].Ctrl;
 // the owner's frame. a seamless loop's last LOOP_LEAD frames read as the frames before its start, so bots lead into it before the wrap
 Number BotOwnerFrame(): botOwner.currFrame - botOwner.playLoopShift;
 // the owner's play clock, ahead of currFrame while the playhead waits for the bots to lead in
-Number BotClockFrame(): (botOwner.playMode == PlayMode.Play || botOwner.preRolling ? Min(botOwner.playClockFrame, botOwner.currFrame) : botOwner.currFrame) - botOwner.playLoopShift; // i should be shot
+Number BotClockFrame(): (botOwner.playMode == PlayMode.Play || botOwner.preRolling ? Min(botOwner.playClockFrame, botOwner.currFrame) : botOwner.currFrame) - botOwner.playLoopShift;
 Number BotLeadS(Number f): Clamp(f - botStart + CORRECT_LEAD, 0, botFrames - 1); // f from BotClockFrame
 Vector BotLeadPos(Number s):  Floor(s / CHUNK_SIZE) == botWinC ? botChunkA[s % CHUNK_SIZE].Pos : botNextPos[s % CHUNK_SIZE]; // s from BotLeadS
 Number BotBtnAt(Number s):    Floor(s / CHUNK_SIZE) == botWinC ? botChunkA[s % CHUNK_SIZE].Ctrl.Y : botNextBtn[s % CHUNK_SIZE];
@@ -145,6 +144,7 @@ void SetBotButtons() playervar "bot - set buttons"
             if (HasBit(botBtn, 2^tickI))
             {
                 StartHoldingButton(player, BOT_BUTTONS[tickI]);
+
                 if (tickI == 2 || tickI == 3) // fresh ability presses get RETAP_FRAMES to start before tapped again
                     botRetapFrame = botF; // driven loop's frame
             }
@@ -152,12 +152,13 @@ void SetBotButtons() playervar "bot - set buttons"
                 StopHoldingButton(player, BOT_BUTTONS[tickI]);
         }
     }
+
     botButtons = botBtn % Bit.UsingAb1;
 }
 
 void StopMomentum() playervar "bot - stop momentum"
 {
-    StopAllMomentum(); // since this is a macro stick it in a subroutine
+    StopAllMomentum(); // a subroutine, the macro would be inlined at every call
 }
 
 // releases the buttons, then stops the throttle, forced position and facing
@@ -184,11 +185,13 @@ void BotPressTaps(Number f!, Number t!) playervar "bot - press taps"
     for (tickJ = f; tickJ <= t; tickJ++)
     {
         Number next! = BotBtnAt(tickJ); // tickK is the frame before
+
         for (tickI = 0; tickJ > f && tickI < 10; tickI++) // BOT_BUTTONS
         {
             if (HasBit(tickK, 2^tickI) && !HasBit(next, 2^tickI) && !HasBit(botButtons, 2^tickI))
                 PressButton(player, BOT_BUTTONS[tickI]);
         }
+
         tickK = next;
     }
 }
@@ -238,6 +241,7 @@ Event.OngoingPlayer
 if (!IsDummyBot())
 {
     tickI = PlayKeyNow();
+
     if (playKey != tickI)
     {
         playKey = tickI;
@@ -247,6 +251,7 @@ if (!IsDummyBot())
         else
             DisableKillFeed(All());
     }
+
     MinWait();
     LoopIfConditionIsTrue();
 }
@@ -297,6 +302,7 @@ if (EntityExists(botOwner))
         if (IsDummyBot() && (botOwner.playbackActive || botOwner.recording) == botNamed)
         {
             botNamed = !botNamed;
+
             if (botNamed)
                 StartForcingDummyBotName(player, <"Track <0>", botTrack + 1>);
             else
@@ -306,6 +312,7 @@ if (EntityExists(botOwner))
         if (!IsDummyBot() &&(!timelineOpen && playbackActive) != botFacingLocked)
         {
             botFacingLocked = !botFacingLocked;
+
             if (botFacingLocked)
             {
                 StartFacing(player, botFacing, 100000, Relative.ToWorld, FacingRev.DirectionAndTurnRate);
@@ -373,12 +380,14 @@ if (EntityExists(botOwner))
             botSyncHealth = true;
         }
 
-        // apply new frame. teleporting in the same tick as StopForcingPlayerPosition() doesnt work, so released bots get its frame next tick
+        // apply the frame, released bots a tick later since a teleport in StopForcingPlayerPosition()'s tick doesnt apply
         // driven from CORRECT_LEAD frames before the track, holding its first sample while the forced position leads in
         botF = Clamp(botF, botStart - CORRECT_LEAD, botStart + botFrames - 1);
+
         if (botFrames > 0 && botF != botFrame && !tickK && !IsDragging(player))
         {
             botS = Max(botF - botStart, 0);
+
             if (Floor(botS / CHUNK_SIZE) != botWinC)
                 LoadBotWindow();
 
@@ -388,21 +397,25 @@ if (EntityExists(botOwner))
             botSampleDead = readPos.Y >= Bit.Dead;
 
             botFacing = LookDir(readLook);
+
             if (IsDummyBot() && IsAlive() && !botMoving) // a moving bot is turned by StartFacing
                 SetFacing(player, botFacing, Relative.ToWorld);
 
             // normal damage while recording
             tickJ = readLook.Z > 0 ? readLook.Z : MaxHealth(); // recorded health
+
             if ((!botLive || botSyncHealth) && Health() != tickJ)
                 SetPlayerHealth(player, tickJ);
 
             botSyncHealth = false;
 
             tickJ = botDriven || HasBit(readPos.Y, Bit.Ground) ? 100 : 0; // gravity
+
             if (tickJ != botGravity)
             {
                 botGravity = tickJ;
                 SetGravity(player, botGravity);
+
                 if (botGravity == 0)
                     StopMomentum();
             }
@@ -490,6 +503,7 @@ if (EntityExists(botOwner))
             if (botDriven && !botRecKill && !botDiedInPlay)
             {
                 botDiedInPlay = true;
+
                 // kept dead only while recording
                 if (!botOwner.recording || !OptOn(Opt.KeepBotsDead, botOwner))
                     EnableRespawning();
@@ -514,6 +528,7 @@ if (EntityExists(botOwner))
                     SetDamageReceived(player, 0);
             }
         }
+
         // respawn if the death happened outside of playback (e.g. kill volume)
         else if (botDead ? botRecKill || !botDriven : botDiedInPlay)
         {
@@ -535,9 +550,9 @@ if (EntityExists(botOwner))
         // driven loop: while only the frame moves on, a driven bot does this per-frame work
         if (botMoving && !botSampleDead && botFrame != -1)
         {
-            // the owner's playKey is one number, so the check every tick stays short. the bot's track keeps its start and length as long as the bot exists
-            // it also ends when the playhead goes back (playback looped), the bot then starts over from the new frame
+            // runs until the owner's playKey changes or the playhead goes back (a loop), the track keeps its start and length while the bot exists
             botF = BotOwnerFrame();
+
             while (IsAlive() && botOwner.playKey == botKey && Max(botF, botStart) >= botS + botStart && botF < botStart + botFrames)
             {
                 // a tick skipped under load moves the playhead by 2: press the taps of the frame in between (a bot's lead frame in between)
@@ -553,6 +568,7 @@ if (EntityExists(botOwner))
 
                 // leading in (before the track, or while the playhead waits): no buttons from the current frame
                 tickK = BotClockFrame();
+
                 if (tickK < Max(botF, botStart))
                     readPos = Vector(0, 0, 0);
 
@@ -578,9 +594,9 @@ if (EntityExists(botOwner))
                 readLook = BotLook();
                 tickJ = readLook.Z > 0 ? readLook.Z : MaxHealth(); // recorded health
 
-                // bot faces its lead sample like position does, the human's camera turn isnt measured
-                // throttle leads by THROTTLE_LEAD while in the window's chunk
+                // the aim reads the lead sample like the position, the throttle THROTTLE_LEAD ahead while in the window's chunk
                 tickK = tickI % CHUNK_SIZE;
+
                 if (Floor(tickI / CHUNK_SIZE) == botWinC)
                 {
                     botForcePos = botChunkA[tickK].Pos;
@@ -596,6 +612,7 @@ if (EntityExists(botOwner))
                     if (IsDummyBot())
                         readLook = botNextLook[tickK];
                 }
+
                 botFacing = LookDir(readLook);
                 botThrottle = Vector(readPos.X, 0, readPos.Z);
 
@@ -605,7 +622,7 @@ if (EntityExists(botOwner))
                 if (!botLive && Health() != tickJ)
                     SetPlayerHealth(player, tickJ);
 
-                // some abilities somehow randomly break on bots (and only bots for some reason!!!), press it again at most every RETAP_FRAMES
+                // some abilities stop on bots (not on humans), press them again at most every RETAP_FRAMES
                 if (botBtn % Bit.UsingUlt >= Bit.UsingAb1 && Abs(botF - botRetapFrame) > RETAP_FRAMES) // ability 1 or 2 in use
                 {
                     if (HasBit(botBtn, Bit.UsingAb1) && !IsUsingAbility1())
@@ -627,6 +644,7 @@ if (EntityExists(botOwner))
                 MinWait();
                 botF = BotOwnerFrame();
             }
+
             botFrame = botS + botStart;
         }
 

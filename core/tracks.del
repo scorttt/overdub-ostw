@@ -15,8 +15,7 @@ Number TrackFrames(Number t, Player p = local): p.trackFrames[t];
 Number TrackEnd(Number t, Player p = local): TrackStart(t, p) + TrackFrames(t, p);
 Number TrackCount(): trackFrames.Filter(f => f > 0).Length;
 
-// trim mode keeps the focused track's frames from trimStart until trimEnd, so playback stays between its brackets. cut only once confirmed,
-// the trim handles come back after
+// trim mode puts trimStart/trimEnd on the focused track's brackets, so playback stays between them, and restores them after
 playervar Boolean trimming!;
 playervar Number trimStartWas!;
 playervar Number trimEndWas!;
@@ -44,6 +43,7 @@ void LoadTrack(in Number t)
     recStart = trackStart[t];
     recFrames = trackFrames[t];
 }
+
 void UpdateTimelineFrames() playervar "track - update timeline frames"
 {
     timelineFrames = SortedArray(TRACK_IDS.Map(t => TrackEnd(t, player)), Curr()).Last;
@@ -80,6 +80,7 @@ void DeleteTrack(Number t!) playervar "track - delete track"
     trackFrames[tickK] = 0;
     trackLabelsFresh = false;
     trackHidden[tickK] = false;
+
     if (trackClipboard == tickK + 1)
         trackClipboard = 0;
 
@@ -98,10 +99,12 @@ void PasteTrack(Number t!) playervar "track - paste"
     tickK = trackClipboard - 1;
     trackClipboard = 0;
     trackLabelsFresh = false;
+
     if (recording || tracksBusy || trackFrames[tickK] == 0) // take and export also use recTake
         return;
 
     tickJ = trackFrames[tickK];
+
     for (tickI = 0; tickI < MAX_TRACKS; tickI++)
         tickJ += trackFrames[tickI];
 
@@ -140,9 +143,9 @@ void TrimTrack() playervar "track - trim"
     Number r! = k % CHUNK_SIZE;
     Number n! = trimEnd - recStart - k; // samples kept
 
-    // chunk i takes the rest of chunk q + i and the start of the next, only reading chunks after i
-    // the last one's next chunk can be past the stored ones, the outer Slice drops what that reads. with no cut at the start only the last chunk changes
+    // chunk i is the rest of chunk q + i plus the start of the next, the outer Slice drops what a missing next chunk reads
     LoadTrackStage(focusedTrack);
+
     for (Number i! = k ? 0 : Floor(n / CHUNK_SIZE); i * CHUNK_SIZE < n; i++)
     {
         tickI = q + i; // plain copies, the write repeats them for each Sample field
@@ -152,9 +155,11 @@ void TrimTrack() playervar "track - trim"
 
         // writing copies the track
         MinWait();
+
         if (ServerLoad() > TRIM_MAX_LOAD)
             WaitUntil(ServerLoad() < TRIM_MAX_LOAD, 2);
     }
+
     recTake = recTake.Slice(0, Ceil(n / CHUNK_SIZE));
     ClearTrack(focusedTrack);
     AppendTrackStage(focusedTrack);

@@ -16,28 +16,29 @@ globalvar Number impHpA!;       // health of the steps keys A and B
 globalvar Number impHpB!;
 playervar Number impProgress!;  // on the host, import progress % shown on the HUD
 
-// the tree each channels cursor is in, and its index. reading importData[e] copies the whole entry (IMPORT_ARRAY trees),
-// so a channel only fetches a tree when its cursor moves into the next. plain, the trees are too large to sit in the ! values
-// that the import writes for every char
+// each channel's tree and its index, a read copies the whole entry so a tree is only fetched when the cursor moves into it
+// plain, the trees are too large for the ! values the import writes per char
 globalvar String[] impS;
 globalvar Number[] impSi;
 
 Number IMPORT_PER_TICK: 16;
 Number IMPORT_MAX_LOAD: 200;    // server load % the import and its bot spawns wait under
 
-// reads count values of 1 or 2 chars at channel c's cursor into impV. every importData entry holds IMPORT_ARRAY trees
-// of TREE_CHARS chars but the last
+// reads count values of 1 or 2 chars at channel c's cursor into impV
 void ImpAt(Number | Chan c, Number count!, Number width) globalvar "import - at"  // c and width plain, every read writes them
 {
     impV = [];
+
     for (Number k! = 0; k < count * width; k++)
     {
         Number i! = impCur[c];
+
         if (Floor(i / TREE_CHARS) != impSi[c])
         {
             impSi[c] = Floor(i / TREE_CHARS);
             impS[c] = importData[Floor(i / ENTRY_CHARS)][impSi[c] % IMPORT_ARRAY];
         }
+
         Number d! = charTable.IndexOf(impS[c].CharAt(i % TREE_CHARS));
         impV[Floor(k / width)] = k % width == 0 ? d : impV[Floor(k / width)] * 4096 + d;
         impCur[c] = i + 1;
@@ -71,6 +72,7 @@ void ImpKey(Number c!) globalvar "import - key"
         impFB[Chan.Look] = impFA[Chan.Look] + Floor(g / 1024) + 1;
         impVB[Chan.Look] = impVA[Chan.Look] + Vector(impV[0] - DELTA_ZERO, g % 1024 - 512, 0) * ANG_STEP;
     }
+
     // the deltas are the last key's plus these, 1 char below TINY_LOOK, else 2
     else if (impFmt == ExportFormat.Packed2 && c == Chan.Look && g < SHORT_KEYS)
     {
@@ -79,6 +81,7 @@ void ImpKey(Number c!) globalvar "import - key"
         impFB[Chan.Look] = impFA[Chan.Look] + (g < TINY_LOOK ? 1 : LookKey2Gap(g));
         impVB[Chan.Look] = impVA[Chan.Look] + impPd * ANG_STEP;
     }
+
     // delta and absolute keys. older export's (1.0.3 and older) key is only these: its gap, +2048 when absolute
     else if (c != Chan.Steps)
     {
@@ -98,6 +101,7 @@ void ImpKey(Number c!) globalvar "import - key"
             impVB[Chan.Look] = abs ? DecodeLook(impVA[Chan.Look].X, impV[0], impV[1]) : impVA[Chan.Look] + impPd * ANG_STEP;
         }
     }
+
     // Packed2 steps keys of only the throttle (to -1, 0 or 1, 1 char) or only the buttons (2 chars). impVB still holds the last key
     else if (impFmt == ExportFormat.Packed2 && g < STEP_FULL)
     {
@@ -107,18 +111,21 @@ void ImpKey(Number c!) globalvar "import - key"
             ? ThrottleKeyValue(g, impVB[Chan.Steps].Y)
             : Vector(impVB[Chan.Steps].X, ButtonsKeyValue(g, impV[0]), impVB[Chan.Steps].Z);
     }
+
     // a full steps key, its gap is + STEP_FULL in Packed2 and below it before
     else
     {
         impFB[c] = impFA[c] + g % STEP_FULL;
         ImpAt(Chan.Steps, 1, 2);
         Number b! = impV[0];
+
         if (b >= HEALTH_FLAG)
         {
             ImpAt(Chan.Steps, 1, 2);
             impHpB = impV[0] / 1024;
             b -= HEALTH_FLAG;
         }
+
         ImpAt(Chan.Steps, 2, 1);
         impVB[Chan.Steps] = Vector(impV[0] / THROTTLE_HALF - 1, b, impV[1] / THROTTLE_HALF - 1);
     }
@@ -148,6 +155,7 @@ if (IsAlive())
     }
 
     String loadedMap! = <"<0>", CurrentMap()>;
+
     if (importMap != loadedMap)
     {
         // one text, the two lines are its subheader and text. a map's name has the expected map in its name, e.g. King's Row (Winter)
@@ -203,6 +211,7 @@ if (IsAlive())
     Number[] dir! = impV;   // facing and steps start of each track
 
     Number impTotal! = 0;   // frames of the tracks read so far, an import over MAX_TOTAL_SAMPLES is refused
+
     for (Number k! = 0; k < count; k++)
     {
         WaitUntil(ServerLoad() < IMPORT_MAX_LOAD, 10);
@@ -215,11 +224,13 @@ if (IsAlive())
 
         ImpAt(Chan.Header, 2, 2);
         impTotal += impV[1];
+
         if (impTotal > MAX_TOTAL_SAMPLES)
         {
             SmallMessage(player, "Import stopped at the 10 minute limit, please don't merge imports");
             break;
         }
+
         trackStart[t] = impV[0];
         trackFrames[t] = impV[1];
         ioStatus = <"Track <0> <1>: decoding <2> frames", t + 1, trackHero[t], trackFrames[t]>;
@@ -227,13 +238,12 @@ if (IsAlive())
         ImpAt(Chan.Header, 1, 1);
         impCur[Chan.Header] += impV[0] * 2; // an older export's flags, skipped
 
-        // the 3 channels start with a key on frame 0, the frame loop moves each on when it reaches its next key. the
-        // first position key is absolute: 2048 in an old export (1.0.3 and older), ABS_KEYS in a newer one. the first
-        // steps key is full, its gap 0 is STEP_FULL in a Packed2 export and 0 before
+        // each channel starts with a key on frame 0: an absolute position key (2048 before 1.0.3, ABS_KEYS after) and a full steps key (STEP_FULL in Packed2)
         ImpAt(Chan.Header, 1, 1);
         impCur[Chan.Pos] = impCur[Chan.Header] - 1;
         impCur[Chan.Look] = dir[k * 2];
         impCur[Chan.Steps] = dir[k * 2 + 1];
+
         if (impV[0] == 2048)
             impFmt = ExportFormat.Old;
         else
@@ -242,8 +252,10 @@ if (IsAlive())
             impCur[Chan.Steps]--;
             impFmt = impV[0] >= STEP_FULL ? ExportFormat.Packed2 : ExportFormat.Packed;
         }
+
         impFA = [0, 0, 0];
         impVA = [Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0)];
+
         for (tickI = 0; tickI < 3; tickI++)
             ImpKey(tickI);
 
@@ -259,12 +271,15 @@ if (IsAlive())
                 {
                     impFA[tickI] = s;
                     impVA[tickI] = impVB[tickI];
+
                     if (tickI == Chan.Steps)
                         impHpA = impHpB;
+
                     if (s < n - 1)
                         ImpKey(tickI);
                 }
             }
+
             // the frame's position and facing, lerped between keys
             tickJ = (s - impFA[Chan.Pos]) / (impFB[Chan.Pos] - impFA[Chan.Pos]);    // 0 / 0 on the last frame is 0
             readPos = impVA[Chan.Pos] + (impVB[Chan.Pos] - impVA[Chan.Pos]) * tickJ;
@@ -285,9 +300,11 @@ if (IsAlive())
                     WaitUntil(ServerLoad() < IMPORT_MAX_LOAD, 2);
             }
         }
+
         RecLevelsFlush();
         impCur[Chan.Header] = impCur[Chan.Steps];  // the next track's header follows this one's steps
     }
+
     tracksBusy = false;
 
     focusedTrack = focus;
@@ -302,6 +319,7 @@ if (IsAlive())
     // bot spawns cause a load spike, so one per second, each when the load is down. the progress stays up until the last one
     Number bots! = TrackCount();    // tracks read, fewer than count if the limit stopped the import
     Number spawned! = 0;
+
     for (Number t! = 0; t < MAX_TRACKS; t++)
     {
         if (trackFrames[t] > 0)

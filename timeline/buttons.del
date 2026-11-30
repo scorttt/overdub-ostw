@@ -75,7 +75,7 @@ Color ButtonColor(Number | Ctrl id, Boolean active = false, Color idle = Color.W
             ? idle
             : DisabledColor();
 
-// button positions and hitboxes by Ctrl, and the texts of buttons with a fixed label. arrays, a call per button costs more elements
+// button positions and hitboxes by Ctrl, and the texts of buttons with a fixed label
 rule: "init buttons"
 {
     //                  Play    Pause   Stop    Rewind  Forward  PrevFrame  NextFrame  Options    Record  Track   Trim         ChangeHero     Team    Loop    GoTo           Objective          PrevTrack  NextTrack
@@ -119,8 +119,7 @@ rule: "init buttons"
 
 rule: "create button texts"
 {
-    // tooltip, big ugly array for one text since only one is visible at a time, must be ordered the same as Ctrl enum.
-    // "" for buttons without a tooltip
+    // tooltip: one text for all since only one shows at a time, ordered like Ctrl, "" for buttons without one
     CreateInWorldText(
         VisibleTo:      local.timelineOpen && local.tipCtrl != Ctrl.None ? local : null,
         Header:         local.tipCtrl == Ctrl.None ? "" :
@@ -242,7 +241,8 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
         case Ctrl.Rewind:
         case Ctrl.Forward:
             tickJ = playMode == PlayMode.None ? firstPersonPaused : playMode;
-            if (tickJ == Ctrl.Rewind + Ctrl.Forward - ctrl) // running the otehr way
+
+            if (tickJ == Ctrl.Rewind + Ctrl.Forward - ctrl) // running the other way
             {
                 StopAll();
                 break;
@@ -255,6 +255,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
                 playbackActive = true;
                 playMode = ctrl;
             }
+
             break;
         case Ctrl.PrevFrame:
             StopForSeek();
@@ -304,6 +305,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
                 EndTrim();
                 DeleteTrack(focusedTrack);
             }
+
             break;
         case Ctrl.Options:
             optionsMenuOpen = !optionsMenuOpen;
@@ -334,6 +336,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
                 confirmId = Ctrl.None;
                 TrimTrack();
             }
+
             break;
         case Ctrl.ChangeHero:
             CloseTimeline();
@@ -356,6 +359,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
             break;
         case Ctrl.Loop:
             loopPlayback = !loopPlayback;
+
             // turning loop on at the end of the track plays it again
             if (CanLoop() && currFrame >= trimEnd)
                 StartPlayback();

@@ -178,6 +178,7 @@ void ReadTrackSample(Number t!, Number s!) playervar "rec - read Sample"
 {
     tickI = Floor(s / CHUNK_SIZE);
     tickJ = s % CHUNK_SIZE;
+
     switch (t)
     {
         case 0:

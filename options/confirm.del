@@ -144,6 +144,7 @@ void ActivateConfirm(Number c!) playervar "opt - confirm input"
         confirmItem = Item.None;
         CloseTimeline();
         DeclareMatchDraw();
+
         if (OptOn(Opt.KickOnEnd))
         {
             Wait(1);

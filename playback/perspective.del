@@ -55,6 +55,7 @@ if (!timelineOpen || !firstPerson)
         snapRestart = true;
         playMode = PlayMode.Starting;
     }
+
     firstPersonPaused = PlayMode.None;
 }
 
@@ -96,6 +97,7 @@ if (botTrack != focusedTrack)
 
     // a new bot is a load spike, switching tracks quickly would be bad
     WaitUntil(ServerLoad() < 100, 3);
+
     if (prev != focusedTrack)
         SpawnIdleTrackBot(prev);
 
@@ -105,8 +107,7 @@ if (botTrack != focusedTrack)
 // Jump / Crouch held by the player, not replayed from the recording
 Boolean FirstPersonKeyHeld(): (IsJumpHeld() && !HasBit(botButtons, Bit.Jump)) || (IsCrouchHeld() && !HasBit(botButtons, Bit.Crouch));
 
-// Jump / Crouch only detach once released after attaching or closing the timeline, Space starts playback and is
-// usually still held when the timeline closes
+// Jump / Crouch only detach once released after attaching or closing the timeline, Space that starts playback is often still held
 playervar Boolean firstPersonKeysUp!;
 rule: "firstPerson keys released"
 Event.OngoingPlayer
@@ -118,8 +119,7 @@ if (!FirstPersonKeyHeld())
     firstPersonKeysUp = true;
 }
 
-// detaches from an empty track, and once the timeline is closed with playback stopped (rewind / fast forward cancelled,
-// a track deleted or an export while paused), the human would stay frozen in the recorded pose
+// detaches from an empty track, or once the timeline closes with playback stopped, else the human stays frozen in the recorded pose
 rule: "firstPerson detach"
 Event.OngoingPlayer
 if (firstPerson)
@@ -183,6 +183,7 @@ if (EntityExists(OrbitBot()))
 {
     // loops on the rules conditions
     orbitPos = OrbitSample();
+
     if (!orbitCam)
     {
         orbitCam = true;
@@ -190,6 +191,7 @@ if (EntityExists(OrbitBot()))
         SetInvisible(player, InvisibleTo.All);
         StartCamera(player, OrbitEye(), orbitPos, ORBIT_BLEND);
     }
+
     orbitUi = OrbitEye() - EyePos();
 
     if (!playbackActive && currFrame == trimStart)

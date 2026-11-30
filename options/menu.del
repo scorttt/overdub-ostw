@@ -36,6 +36,7 @@ void LayoutOptions() playervar "opt - layout"
 {
     optVisID = [];
     optColRows = [0, 0, 0];
+
     for (tickI = 0; tickI < OPT_KIND.Length; tickI++)
     {
         // children of a toggle show while its on, children of a group while its expanded
@@ -52,14 +53,14 @@ void LayoutOptions() playervar "opt - layout"
 playervar String[] optLabels;
 playervar Boolean optLabelsFresh; // set false wherever an option, or which group is expanded, changes
 
-// the labels are built here, a formatted string in a text takes seconds to show.
-// a slider's label changes every tick while dragged, it keeps its formatted string
+// labels are built here, a formatted string in a text takes seconds to show. a dragged slider's label keeps its formatted string
 rule: "option labels"
 Event.OngoingPlayer
 if (optionsMenuOpen)
 if (!optLabelsFresh)
 {
     optLabelsFresh = true;
+
     for (tickI = 0; tickI < OPT_KIND.Length; tickI++)
     {
         if (OPT_KIND[tickI] <= OptKind.Radio)
@@ -94,6 +95,7 @@ void CreateOptionTexts()
             Spectators:     Spectators.VisibleNever);
         optTexts += LastTextID();
     }
+
     // sliders are always children
     else
     {
@@ -139,6 +141,7 @@ if (optionsMenuOpen)
         tickI = i;
         CreateOptionTexts();
     }
+
     CreateCursor();
 
     WaitUntil(!optionsMenuOpen, 99999);
@@ -181,12 +184,14 @@ void ActivateOption(Number id!) playervar "opt - activate"
             SmallMessage(player, "Nothing to export, record something first");
             return;
         }
+
         confirmItem = tickK;
         return;
     }
 
     if (tickJ == OptKind.Group)
         expandedOpt = expandedOpt == tickK ? Item.None : tickK;
+
     if (OPT_PARENT.Contains(tickK))
     {
         LayoutOptions();

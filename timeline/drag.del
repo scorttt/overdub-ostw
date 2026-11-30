@@ -1,7 +1,7 @@
 import "../main.del";
 
 Number SNAP_DIST: 0.0175;
-Number SLIDE_ZOOM_SPEED: 0.03; // track slideing zoom in/out per tick
+Number SLIDE_ZOOM_SPEED: 0.03; // a slide's zoom in or out per tick
 
 playervar Boolean slideTrimAtEnd!;
 
@@ -19,9 +19,9 @@ if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEE
     if (dragTarget == Drag.Seeker || dragTarget == Drag.Track)
         StopForSeek();
 
-    // a slide zooms the bar out by the track's length, the room it has past the end, up to the frame budget
-    // cursor moves onto its label where it ends up once the zoom has eased (facingX anchors the cursor), so a grab itself doesnt move the track
+    // a slide zooms the bar out by the track's length, and the cursor moves onto its label's eased spot so the grab doesnt move the track
     dragNudged = false;
+
     if (dragTarget == Drag.Track)
     {
         slideTrimAtEnd = trimEnd >= timelineFrames;
@@ -107,8 +107,7 @@ if (IsDragging(player))
             tickJ = trackFrames[tickI];
             tickK -= tickJ / 2;
 
-            // a track end the cursor pushes past the end zooms out, up to the frame budget, and a start pushed against frame 0 zooms in, down to the length the tracks fit in or the trim end
-            // zooms faster the further past. zoom in goes by the share of the track that's past frame 0, bar units would grow as the bar zooms in
+            // pushing the end past the bar zooms out, pushing the start against frame 0 zooms in (down to the tracks or trim end), faster the further
             if (tickK + tickJ > timelineFrames)
             {
                 timelineFrames = Min(timelineFrames * (1 + SLIDE_ZOOM_SPEED * (tickK + tickJ - timelineFrames) / timelineFrames * TRACK_WIDTH),

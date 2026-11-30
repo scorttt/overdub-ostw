@@ -43,8 +43,7 @@ void SlotRecChunk() playervar "rec - slot chunk"
     recChunk = [];
 }
 
-// the used take slots onto the end of recSlotTrack's storage in one append
-// the slots and the copy are emptied after left full they're stored data on top of the tracks that the limits dont count (stored data makes the load spikes)
+// the used take slots onto recSlotTrack's storage in one append, then emptied: left full they'd be stored data the limits dont count
 void FlushRecSlots() playervar "rec - flush slots"
 {
     if (recSlotsUsed == 0 && recSlotKeep == 0)
@@ -123,14 +122,12 @@ void BeginTake(Number t!, Number keep! = 0) playervar "rec - begin take"
 // a retake keeps the first kept samples of track t. whole chunks stay in storage, the rest of the next chunk goes back into the levels
 void BeginPunch(in Number t, in Number kept)
 {
-    // the chunk the take starts in, read before BeginTake clears a track that keeps no whole chunk. into botChunkA, the
-    // countdown ended FirstPerson so the human's "bot playback" isn't using it
+    // the take's first chunk, read before BeginTake clears the track, into botChunkA (the countdown ended FirstPerson, so it's free)
     tickI = Floor(kept / CHUNK_SIZE);
     ReadChunkToA(t);
     BeginTake(t, tickI);
 
-    // the old take stays stored until the first flush, on top of the slots this take fills until then. cut if it would pass the budget
-    // trackFrames[t] is still the old take's length here, StartRecording sets it after
+    // the old take stays stored until the first flush, so flush now if that passes the budget (trackFrames[t] is still its length)
     if (recOthers + trackFrames[t] + (REC_SLOTS + 1) * CHUNK_SIZE > MAX_TOTAL_SAMPLES)
         FlushRecSlots();
 
@@ -138,11 +135,13 @@ void BeginPunch(in Number t, in Number kept)
 
     // less than a mid goes through recBuf, so no level fills up here
     recChunk = botChunkA.Slice(0, mids);
+
     for (Number s! = mids; s < kept % CHUNK_SIZE; s++)
     {
         recBuf += botChunkA[s];
         RecLevelsUp();
     }
+
     botChunkA = [];
     botWinC = -2; // no window loaded
 }
@@ -172,6 +171,7 @@ if (MaxHealth() > 0)
 if (MaxHealth() != recHealthMax)
 {
     MinWait();
+
     if (MaxHealth() > 0)
     {
         if (opts[Opt.RecHealthValue] == recHealthMax || opts[Opt.RecHealthValue] > MaxHealth())
@@ -179,6 +179,7 @@ if (MaxHealth() != recHealthMax)
 
         recHealthMax = MaxHealth();
     }
+
     LoopIfConditionIsTrue();
 }
 
@@ -260,14 +261,17 @@ if (!timelineOpen)
         ReadTrackSample(focusedTrack, 0);
         TeleportFacing(readPos, LookDir(readLook));
     }
+
     currFrame = target; // the other bots show the frame the take starts at
 
     // retake countdown only while lined up, and cancels if the player looks away. move speed is 0 while lined up, so keys can be held before recording actually starts
     Number end! = -1; // countdown end. -1 while not counting
     Boolean full! = false; // the whole pre-roll
+
     while (recordArmed && !timelineOpen && (end == -1 || Time() < end))
     {
         tickJ = !punchGuides || PunchLinedUp();
+
         if (tickJ && end == -1)
         {
             end = Time() + REC_COUNTDOWN;
@@ -278,6 +282,7 @@ if (!timelineOpen)
             preRolling = full;
             punchLocked = punchGuides;
             ApplyMovementState();
+
             if (punchHeld)
                 StopMomentum(); // a floating player would drift on
         }
@@ -295,6 +300,7 @@ if (!timelineOpen)
         if (end != -1)
         {
             tickI = Ceil(end - Time());
+
             if (tickI != recCount)
                 recCount = tickI;
 
@@ -308,12 +314,15 @@ if (!timelineOpen)
             if (preRolling)
             {
                 playClockFrame = tickK;
+
                 if (full)
                     currFrame = tickK;
             }
         }
+
         MinWait();
     }
+
     punchGuides = false;
     recCount = 0;
     preRolling = false;
@@ -350,6 +359,7 @@ void StartRecording()
         ResetHeroConsumables();
         recStart = currFrame;
     }
+
     recTrimEnd = HasRecording() && trimEnd < timelineFrames && trimEnd > recStart ? trimEnd : 0;
 
     if (punchFrame == WHOLE_TAKE)
@@ -362,6 +372,7 @@ void StartRecording()
         recFrames = currFrame - recStart;
         BeginPunch(focusedTrack, recFrames);
     }
+
     trackStart[focusedTrack] = recStart;
     trackFrames[focusedTrack] = recFrames;
     recLimit = Min(MAX_TRACK_SAMPLES, MAX_TOTAL_SAMPLES - recOthers);
@@ -411,6 +422,7 @@ void FinishTake(Number t!) playervar "rec - finish take"
     if (OptOn(Opt.NextTrackAfterRec) && focusedTrack == t)
     {
         Number[] empty! = SortedArray(TRACK_IDS.Filter(u => u != t && trackFrames[u] == 0), (Curr() - t + MAX_TRACKS) % MAX_TRACKS);
+
         if (empty.Length > 0)
         {
             SelectTrack(empty.First);
@@ -427,7 +439,7 @@ rule: "recording"
 Event.OngoingPlayer
 if (recording)
 {
-    // frames come from Time(), just so it wont drop a sample if theres a skipped server tick for whatever reason
+    // frames come from Time(), so a skipped server tick doesnt drop a sample
     while (recording && recFrames < Near((Time() - recTime) / delta) + 1)
     {
         recBuf += {
@@ -457,14 +469,15 @@ if (recording)
         }
     }
 
-    // grow the timeline and playback range to fit the recording, a stop needs it too
-    // tickK is the recording's end, a plain variable since this runs every tick
+    // grow the timeline and playback range to fit the recording, a stop needs it too. tickK, plain since this runs every tick, is its end
     tickK = recStart + recFrames;
+
     if (tickK > timelineFrames)
     {
         timelineFrames = tickK;
         timelineView = tickK; // the bar follows a recording exactly, "timeline zoom" would ease it every tick
     }
+
     if (tickK > trimEnd)
         trimEnd = tickK;
 

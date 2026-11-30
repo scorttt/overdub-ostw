@@ -25,6 +25,7 @@ if (IsPrimaryHeld() || IsJumpHeld() || IsUltimateHeld() || IsAbility2Held())
             optDrag = Item.None;
             async! ApplyOptions();
         }
+
         // the menu that owns the id handles the click, if the cursor is still on it
         else if (hit != Ctrl.None && hit == hovered)
         {
