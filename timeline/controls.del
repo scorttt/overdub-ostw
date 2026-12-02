@@ -16,12 +16,21 @@ playervar Number confirmId; // id clicked once and waiting for a second click, c
 playervar Number hoverX;
 playervar Number hoverY;
 playervar Number hoverHit;    // hovered id this tick
-Number TRIM_DELETE_EXTRA_W: 0.15; // the track button reads Delete Track N in trim mode
+Number TRIM_EXTRA_W: 0.15; // the track button reads Delete Track N in trim mode
 
 
 Number CAM_TURN_WAIT:      0.25; // seconds a turn gets to land
 Number CAM_TURN_TOLERANCE: 0.25; // degrees from the held cursor that count as landed
 playervar Number camTurnEnd!;    // Time() the wait for a turn ends at, 0 when there's no turn to wait for
+
+// turns the open timeline's view to the angles, the cursor keeping its spot on screen
+void TurnTimelineView(in Number x, in Number y)
+{
+    facingX = x;
+    facingY = y;
+    SetFacing(player, DirectionFromAngles(facingX - hoverX, Clamp(facingY - hoverY, -89, 89)), Relative.ToWorld); // past 90 flips the camera
+    camTurnEnd = Time() + CAM_TURN_WAIT;
+}
 
 rule: "cursor hover"
 Event.OngoingPlayer
@@ -62,7 +71,7 @@ if (timelineOpen)
             {
                 if (ctrlEnabled[tickI]
                     && (CTRL_Y[tickI] < LOWER_ROW_TEXT_Y) == (hoverY <= LOWER_ROW_Y_MAX)
-                    && Abs(hoverX - CTRL_X[tickI]) <= CTRL_HALF_W[tickI] + (trimming && tickI == Ctrl.Track ? TRIM_DELETE_EXTRA_W : 0))
+                    && Abs(hoverX - CTRL_X[tickI]) <= CTRL_HALF_W[tickI] + (trimming && tickI == Ctrl.Track ? TRIM_EXTRA_W : 0))
                 {
                     hoverHit = tickI;
                     break;
@@ -129,22 +138,10 @@ if (timelineOpen)
     if (dragTarget >= Drag.LHandle)
         tickK = dragTarget;
 
-    // trim mode only grabs the focused track's brackets, in the seeker's row. the nearer one wins where they overlap
-    else if (trimming)
+    // trim mode only grabs the trim handles, from their tips down to their brackets in the seeker's row, and nothing while its cut runs
+    else if (!IsDragging(player) && !recording && !tracksBusy)
     {
-        if (!tracksBusy && IsInRange(hoverY, SEEKER_Y_MIN, SEEKER_Y_MAX)) // not while the cut is running
-        {
-            tickI = Abs(hoverX - TrimStartX(player));
-            tickJ = Abs(hoverX - TrimEndX(player));
-
-            if (Min(tickI, tickJ) <= HANDLE_HALF_W)
-                tickK = tickI < tickJ ? Drag.TrimFrom : Drag.TrimTo;
-        }
-    }
-
-    else if (!IsDragging(player) && !recording)
-    {
-        if (IsInRange(hoverY, TRACK_LABEL_Y_MIN, TRACK_LABEL_Y_MAX))
+        if (!trimming && IsInRange(hoverY, TRACK_LABEL_Y_MIN, TRACK_LABEL_Y_MAX))
         {
             // the track whose label is under the cursor, the focused track's wins (a copy starts on its source)
             tickI = SortedArray(TRACK_IDS.Filter(t => TrackFrames(t, player) > 0 
@@ -159,7 +156,7 @@ if (timelineOpen)
                     slideTrack = tickI;
             }
         }
-        else if (TimelineHasFrames(player) && IsInRange(hoverY, HANDLE_Y_MIN, HANDLE_Y_MAX))
+        else if (TimelineHasFrames(player) && IsInRange(hoverY, trimming ? SEEKER_Y_MIN : HANDLE_Y_MIN, HANDLE_Y_MAX))
         {
             tickI = Abs(hoverX - TrimStartX(player)) <= HANDLE_HALF_W; // over the left handle
             tickJ = TrimEndX(player) - TrimStartX(player) < HANDLE_MIN_GAP; // handles are close together
@@ -192,28 +189,32 @@ if (timelineOpen)
 }
 
 playervar Number handleTip;
-playervar Number handleTipText!;
+playervar Number[] handleTipTexts!;
+Boolean HandleTipShown(): trimming || (handleTip >= Drag.LHandle && handleTip <= Drag.RHandle);
 
-// a hovered or dragged trim handle's frame. a track's times are its own timestamps on the labels' row
-Number HandleTipFrame(): local.handleTip == Drag.LHandle ? local.trimStart : local.trimEnd;
-
+// a hovered or dragged trim handle's timestamp, both of them in trim mode. a track's times are its own timestamps on the labels' row
 rule: "handle timestamp"
 Event.OngoingPlayer
-if (handleTip >= Drag.LHandle)
-if (handleTip <= Drag.RHandle)
+if (timelineOpen)
+if (HandleTipShown())
 {
-    CreateInWorldText(
-        VisibleTo:      player,
-        Header:         [HandleTipFrame()].Map(f => FormattedFrameToSec(f)).First, // mapped, so the frame isnt spelled out 4 times
-        Position:       UiPos(FrameToTrackX(HandleTipFrame()), Ui.HandleTime),
-        Scale:          0.65,
-        TextColor:      Color.White,
-        Reevaluation:   InworldTextRev.VisibleToPositionAndString,
-        Clipping:       Clipping.DoNotClip,
-        Spectators:     Spectators.VisibleNever);
-    handleTipText = LastTextID();
+    handleTipTexts = [];
 
-    WaitUntil(handleTip < Drag.LHandle || handleTip > Drag.RHandle, 99999);
+    for (tickI = 0; tickI < 2; tickI++)
+    {
+        CreateInWorldText(
+            VisibleTo:      trimming || handleTip == Drag.LHandle + Once(tickI) ? player : null,
+            Header:         [[local.trimStart, local.trimEnd][Once(tickI)]].Map(f => FormattedFrameToSec(f)).First, // mapped, so the frame isnt spelled out 4 times
+            Position:       UiPos(FrameToTrackX([local.trimStart, local.trimEnd][Once(tickI)]), Ui.HandleTime),
+            Scale:          0.65,
+            TextColor:      Color.White,
+            Reevaluation:   InworldTextRev.VisibleToPositionAndString,
+            Clipping:       Clipping.DoNotClip,
+            Spectators:     Spectators.VisibleNever);
+        handleTipTexts += LastTextID();
+    }
 
-    DestroyInWorldText(handleTipText);
+    WaitUntil(!timelineOpen || !HandleTipShown(), 99999);
+
+    DestroyTexts(handleTipTexts);
 }

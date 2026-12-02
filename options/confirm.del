@@ -44,19 +44,21 @@ if (confirmItem != Item.None)
         Spectators:     Spectators.VisibleNever);
     confirmTexts += LastTextID();
 
+    CreateInWorldText(
+        VisibleTo:      player,
+        Header:         isExport
+                            ? "Workshop Inspector and Inspector Log File must both be enabled (Options > Gameplay > General)"
+                            : <"<0> For replays to appear, the game must have been started for at least 30s. Replays can also take up to 5 minutes to appear", IconString(Icon.Warning)>,
+        Position:       RenderPosOf(0, isExport ? 0.47 : 0.45),
+        Scale:          1.2,
+        TextColor:      Color.Yellow,
+        Reevaluation:   InworldTextRev.VisibleToAndPosition,
+        Clipping:       Clipping.DoNotClip,
+        Spectators:     Spectators.VisibleNever);
+    confirmTexts += LastTextID();
+
     if (isExport)
     {
-        CreateInWorldText(
-            VisibleTo:      player,
-            Header:         "Workshop Inspector and Inspector Log File must both be enabled (Options > Gameplay > General)",
-            Position:       RenderPosOf(0, 0.47),
-            Scale:          1.2,
-            TextColor:      Color.Yellow,
-            Reevaluation:   InworldTextRev.VisibleToAndPosition,
-            Clipping:       Clipping.DoNotClip,
-            Spectators:     Spectators.VisibleNever);
-        confirmTexts += LastTextID();
-
         for (Number i! = 0; i < EXPORT_STEPS.Length; i++)
         {
             Wait(0.1);
@@ -85,17 +87,6 @@ if (confirmItem != Item.None)
     }
     else
     {
-        CreateInWorldText(
-            VisibleTo:      player,
-            Header:         <"<0> For replays to appear, the game must have been started for at least 30s. Replays can also take up to 5 minutes to appear", IconString(Icon.Warning)>,
-            Position:       RenderPosOf(0, 0.45),
-            Scale:          1.2,
-            TextColor:      Color.Yellow,
-            Reevaluation:   InworldTextRev.VisibleToAndPosition,
-            Clipping:       Clipping.DoNotClip,
-            Spectators:     Spectators.VisibleNever);
-        confirmTexts += LastTextID();
-
         CreateInWorldText(
             VisibleTo:      player,
             Header:         <"<0> Also kick me from the lobby", CheckBox(OptOn(Opt.KickOnEnd, local))>,

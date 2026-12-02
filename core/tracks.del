@@ -21,14 +21,10 @@ playervar Number trimStartWas!;
 playervar Number trimEndWas!;
 Number TRIM_MAX_LOAD: 125; // server load % the cut waits under between chunks, below the import's so a long cut doesnt stutter the server
 
-// a track's brackets as drawn, the focused track's trim while trimming
-Number MarkerStart(Number t, Player p = local): p.trimming && t == p.focusedTrack ? p.trimStart : TrackStart(t, p);
-Number MarkerEnd(Number t, Player p = local): p.trimming && t == p.focusedTrack ? p.trimEnd : TrackEnd(t, p);
+Boolean TrimChanged(): trimStart != recStart || trimEnd != recStart + recFrames;
 
-Boolean TrimChanged(Player p = player): p.trimStart != p.recStart || p.trimEnd != p.recStart + p.recFrames;
-
-// what can be clicked in trim mode: playback, Delete Track and the trim button
-Boolean TrimAllows(Number | Ctrl id): id <= Ctrl.NextFrame || [Ctrl.Track, Ctrl.Trim, Ctrl.Loop].Contains(id);
+// what can be clicked in trim mode: playback, Delete Track (track), Apply Trim (go to track) and the trim button
+Boolean TrimAllows(Number | Ctrl id): id <= Ctrl.NextFrame || [Ctrl.Track, Ctrl.Trim, Ctrl.Loop, Ctrl.GoTo].Contains(id);
 
 void EndTrim() playervar "track - end trim"
 {
@@ -46,6 +42,7 @@ void LoadTrack(in Number t)
 
 void UpdateTimelineFrames() playervar "track - update timeline frames"
 {
+    trimEndShown = trimEnd; // trim ends text eases from here with the zoom
     timelineFrames = SortedArray(TRACK_IDS.Map(t => TrackEnd(t, player)), Curr()).Last;
     trimStart = Clamp(trimStart, 0, timelineFrames);
     trimEnd = Clamp(trimEnd, trimStart, timelineFrames);
@@ -110,7 +107,8 @@ void PasteTrack(Number t!) playervar "track - paste"
 
     if (tickJ > MAX_TOTAL_SAMPLES)
     {
-        SmallMessage(player, "Not enough budget to allow pasting!");
+        Number over! = tickJ - MAX_TOTAL_SAMPLES; // message is late, "track menu labels" reuses tickJ
+        SmallMessage(player, <"Not enough spare budget! Need at least <0> (<1> frames) spare to paste.", FormattedFrameToSec(over), over>);
         return;
     }
 
@@ -125,8 +123,8 @@ void PasteTrack(Number t!) playervar "track - paste"
     trackHidden[tickJ] = false; // a hidden empty slot would give a copy without a bot
 
     LoadTrackStage(tickK);
-    ClearTrack(tickJ);
-    AppendTrackStage(tickJ);
+    tickI = 0;
+    CutAppendTrackStage(tickJ);
     recTake = [];
     SpawnIdleTrackBot(tickJ);
 }
@@ -161,8 +159,8 @@ void TrimTrack() playervar "track - trim"
     }
 
     recTake = recTake.Slice(0, Ceil(n / CHUNK_SIZE));
-    ClearTrack(focusedTrack);
-    AppendTrackStage(focusedTrack);
+    tickI = 0;
+    CutAppendTrackStage(focusedTrack);
     recTake = [];
 
     trackStart[focusedTrack] = recStart + k;
@@ -173,10 +171,4 @@ void TrimTrack() playervar "track - trim"
     botWinC = -2; // FirstPerson's window
     tracksBusy = false;
     EndTrim();
-}
-
-void DeleteAllTracks() playervar "track - delete all tracks"
-{
-    for (tickJ = 0; tickJ < MAX_TRACKS; tickJ++) // DeleteTrack uses tickK
-        DeleteTrack(tickJ);
 }

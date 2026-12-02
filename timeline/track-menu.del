@@ -133,7 +133,7 @@ if (trackMenuOpen)
         Position:       RenderPosOf(TRACK_MENU_X, TRACK_MENU_TOP_Y - TRACK_DELETE_ALL_ROW * TRACK_MENU_SPACING),
         Scale:          1.5,
         TextColor:      local.confirmId == HIT_DELETE_ALL
-                            ? CustomColor(255, 0, 0, 255)
+                            ? SolidRed()
                             : IsHovered(HIT_DELETE_ALL)
                                 ? OPT_HOVER_COLOR
                                 : Color.White,
@@ -196,7 +196,10 @@ void TrackMenuClick(in Number id)
         confirmId = Ctrl.None;
 
         if (id == HIT_DELETE_ALL)
-            async! DeleteAllTracks();
+        {
+            for (tickJ = 0; tickJ < MAX_TRACKS; tickJ++) // DeleteTrack uses tickK
+                DeleteTrack(tickJ);
+        }
         else
             async! DeleteTrack(id - HIT_DELETE);
     }

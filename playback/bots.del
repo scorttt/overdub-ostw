@@ -139,13 +139,13 @@ void SetBotButtons() playervar "bot - set buttons"
 
     for (tickI = 0; tickI < 10; tickI++) // BOT_BUTTONS
     {
-        if (Floor(botBtn / (2^tickI)) % 2 != Floor(botButtons / (2^tickI)) % 2)
+        if (Floor(botBtn / (2 ^ tickI)) % 2 != Floor(botButtons / (2 ^ tickI)) % 2)
         {
-            if (HasBit(botBtn, 2^tickI))
+            if (HasBit(botBtn, 2 ^ tickI))
             {
                 StartHoldingButton(player, BOT_BUTTONS[tickI]);
 
-                if (tickI == 2 || tickI == 3) // fresh ability presses get RETAP_FRAMES to start before tapped again
+                if ([Bit.Ability1, Bit.Ability2].Contains(<Bit>(2 ^ tickI))) // fresh ability presses get RETAP_FRAMES to start before tapped again
                     botRetapFrame = botF; // driven loop's frame
             }
             else
@@ -457,11 +457,8 @@ if (EntityExists(botOwner))
 
         if (!IsDummyBot() && timelineOpen && botFrame != -1 && botFacingFrame != botFrame && !IsDragging(player))
         {
-            facingX = HorizontalAngleFromDirection(botFacing);
-            facingY = VerticalAngleFromDirection(botFacing);
-            SetFacing(player, DirectionFromAngles(facingX - hoverX, Clamp(facingY - hoverY, -89, 89)), Relative.ToWorld); // past 90 flips the camera
+            TurnTimelineView(HorizontalAngleFromDirection(botFacing), VerticalAngleFromDirection(botFacing));
             botFacingFrame = botFrame;
-            camTurnEnd = Time() + CAM_TURN_WAIT;
         }
 
         if (!IsDummyBot() && IsDead())

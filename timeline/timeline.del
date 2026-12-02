@@ -19,14 +19,12 @@ enum Drag
     Seeker,
     LHandle,
     RHandle,
-    Track,  // a track's label, slides the track
-    TrimFrom, // the focused track's brackets in trim mode
-    TrimTo
+    Track   // a track's label, slides the track
 }
 
 Number TRACK_HALF:  2.60; // timeline track spans -TRACK_HALF to TRACK_HALF on the menu x axis
 Number TRACK_WIDTH: 2 * TRACK_HALF;
-Number TOOLTIP_Y:   -1.085;
+Number TOOLTIP_Y:   -1.135;
 Number TOOLTIP_SIZE: 0.9;
 
 Number HANDLE_Y_MIN:     -0.80;
@@ -38,7 +36,7 @@ Number SEEKER_Y_MIN: -0.975;
 Number SEEKER_Y_MAX: -0.825;
 
 Number TRACK_LABEL_HALF_W: 0.05;
-Number TRACK_LABEL_Y_MIN:  -1.050; // a track's label is grabbed between these
+Number TRACK_LABEL_Y_MIN:  -1.065;
 Number TRACK_LABEL_Y_MAX:  -0.980;
 
 Number SCREEN_WIDTH:  3.65;
@@ -84,6 +82,8 @@ Color BluePulse():
     CustomColor(Oscillate(500, 0, 136), Oscillate(500, 153, 219), 255, 255);
 Color RedPulse():
     CustomColor(Oscillate(500, 180, 255), 0, 0, 255);
+Color SolidRed():
+    CustomColor(255, 0, 0, 255);
 Color DisabledColor():
     CustomColor(140, 140, 140, 255);
 
@@ -147,16 +147,16 @@ void InitTimelinePlayer()
 }
 
 // y of each Ui item while the timeline is open. the ones read on their own have a name
-Number UI_TIME_ELAPSED_Y: -1.200;
+Number UI_TIME_ELAPSED_Y: -1.250;
 Number UI_TRACK_ENDS_Y:   -1.085; // the last one, the open animation stops once its there
 Number[] TIMELINE_UI_Y_POS:
 [
-    -1.200,             // CurrFrame
+    -1.250,             // CurrFrame
     -1.350,             // ProgressBar
     -0.955,             // Seeker
     -0.800,             // Handles
     -0.725,             // HandleTime
-    -1.1425,            // FrameMult
+    -1.1925,            // FrameMult
     UI_TIME_ELAPSED_Y,  // TimeElapsed
     UI_TRACK_ENDS_Y     // TrackEnds
 ];
@@ -179,7 +179,9 @@ rule: "create timeline text"
         Value:            FrameToFraction(local.currFrame) * 100,
         Position:         UiPos(0, Ui.ProgressBar),
         Scale:            3.2,
-        ProgressBarColor: !local.recording ? Color.White : RedPulse(),
+        ProgressBarColor: !local.recording && !local.trimming
+                            ? Color.White 
+                            : SolidRed(),
         Reevaluation:     ProgressBarWorldEvaluation.VisibleToPositionValuesAndColor,
         Clipping:         Clipping.DoNotClip);
     CreateInWorldText(
@@ -193,7 +195,7 @@ rule: "create timeline text"
                                                                                                     ? RetakeStart(local) 
                                                                                                     : local.currFrame].Map(f => FormattedFrameToSec(f)).First> // mapped so the frame isnt spelled out 4 times
                                 : TimelineHasFrames(local)
-                                    ? <"<0> / <1>", FormattedFrameToSec(local.currFrame), FormattedFrameToSec(local.timelineFrames)>
+                                    ? <"<0> / <1>", FormattedFrameToSec(local.currFrame), FormattedFrameToSec(local.trimEnd)>
                                     : "Empty track",
         Position:       RenderPosOf(0, local.playbackActive || local.recording || local.recCount ? UI_TIME_ELAPSED_Y : local.timelineUiYPos[Ui.TimeElapsed]),
         Scale:          3,
@@ -206,12 +208,15 @@ rule: "create timeline text"
     for (Number s! = 0; s < 3; s++)
     {
         CreateInWorldText(
-            VisibleTo:      TimelineVisible() && TimelineHasFrames(local) && !local.recording && (Once(s) == 0 || !local.trimming) ? local : null, // the brackets are the trim handles in trim mode
+            VisibleTo:      TimelineVisible() && TimelineHasFrames(local) && !local.recording ? local : null,
             Header:         s == 0 ? "┃" : "▼",
-            Position:       UiPos(FrameToTrackX([local.currFrame, local.trimStart, local.trimEnd][Once(s)]), Once(s) == 0 ? Ui.Seeker : Ui.Handles),
+            Position:       UiPos(FrameToTrackX([local.currFrame,
+                                                 local.trimStart,
+                                                 local.timelineView != local.timelineFrames ? local.trimEndShown : local.trimEnd][Once(s)]),
+                                  Once(s) == 0 ? Ui.Seeker : Ui.Handles),
             Scale:          s == 0 ? 2.75 : 2,
-            TextColor:      Color.White,
-            Reevaluation:   InworldTextRev.VisibleToAndPosition,
+            TextColor:      local.trimming ? SolidRed() : Color.White,
+            Reevaluation:   InworldTextRev.VisibleToPositionAndColor,
             Clipping:       Clipping.DoNotClip,
             Spectators:     Spectators.VisibleNever);
     }
@@ -279,18 +284,18 @@ void DestroyTexts(Number[] ids!) playervar "tl - destroy texts"
 }
 
 globalvar Color[] TRACK_COLORS! = [
-    CustomColor(255, 96, 96, 255),
-    CustomColor(255, 176, 96, 255),
-    CustomColor(255, 255, 96, 255),
-    CustomColor(176, 255, 96, 255),
-    CustomColor(96, 255, 96, 255),
-    CustomColor(96, 255, 176, 255),
-    CustomColor(96, 255, 255, 255),
-    CustomColor(96, 176, 255, 255),
-    CustomColor(96, 96, 255, 255),
-    CustomColor(176, 96, 255, 255),
-    CustomColor(255, 96, 255, 255),
-    CustomColor(255, 96, 176, 255)];
+    CustomColor(255, 96, 140, 255),
+    CustomColor(221, 96, 198, 255),
+    CustomColor(182, 100, 242, 255),
+    CustomColor(132, 114, 251, 255),
+    CustomColor(105, 150, 255, 255),
+    CustomColor(97, 203, 255, 255),
+    CustomColor(103, 225, 218, 255),
+    CustomColor(122, 239, 173, 255),
+    CustomColor(207, 231, 124, 255),
+    CustomColor(255, 207, 92, 255),
+    CustomColor(255, 163, 83, 255),
+    CustomColor(255, 128, 105, 255)];
 
 globalvar Number[][] markerTexts!; // each track's label and bracket ids, while it's in markerTracks
 globalvar Number[] markerTracks!;
@@ -302,18 +307,21 @@ Event.OngoingPlayer
 if (player == host)
 if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)) != markerTracks.Contains(t)) || markerTop != CursorShownNow())
 {
+    Number oldFocus! = Floor(markerTop / 8) % 16; // the previously focused track, remade to lose its larger label
     markerTop = CursorShownNow();
 
     for (tickJ = 0; tickJ < MAX_TRACKS; tickJ++) // DestroyTexts counts with tickI
     {
-        if (trackFrames[tickJ] > 0 && (timelineOpen || closing) && (!markerTracks.Contains(tickJ) || (tickJ == focusedTrack && timelineOpen)))
+        if (trackFrames[tickJ] > 0 && (timelineOpen || closing) && (!markerTracks.Contains(tickJ) || ((tickJ == focusedTrack || tickJ == oldFocus) && timelineOpen)))
         {
             Number[] ids! = [];
+
+            // a text scales up from its bottom, so the larger focused label moves down to stay level
             CreateInWorldText(
                 VisibleTo:      TimelineVisible() && local.trackFrames[Once(tickJ)] > 0 ? local : null,
                 Header:         <"T<0>", tickJ + 1>,
-                Position:       UiPos(FrameToTrackX(TrackLabelFrame(Once(tickJ))), Ui.TrackEnds),
-                Scale:          1,
+                Position:       UiPos(FrameToTrackX(TrackLabelFrame(Once(tickJ))), Ui.TrackEnds, Once(tickJ == focusedTrack ? -0.012 : 0)),
+                Scale:          tickJ == focusedTrack ? 1.4 : 1,
                 TextColor:      local.focusedTrack == Once(tickJ)
                                     ? Color.White
                                     : local.trimming
@@ -324,24 +332,21 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
                 Spectators:     Spectators.VisibleNever);
             ids += LastTextID();
 
+            // trim mode only shows the focused track's brackets, the grey ones there mark its untrimmed ends
             for (tickK = 0; tickK < 2; tickK++)
             {
                 CreateInWorldText(
-                    VisibleTo:      TimelineVisible() && local.trackFrames[Once(tickJ)] > 0 ? local : null,
+                    VisibleTo:      TimelineVisible() && local.trackFrames[Once(tickJ)] > 0 && (!local.trimming || local.focusedTrack == Once(tickJ)) ? local : null,
                     Header:         tickK != 1 ? "[" : "]",
                     Position:       UiPos(FrameToTrackX(local.trimming && Once(tickJ) == local.focusedTrack
                                                         ? [local.trimStart, local.trimEnd][Once(tickK)]
                                                         : TrackStart(Once(tickJ)) + Once(tickK) * TrackFrames(Once(tickJ))), Ui.Seeker, 0.0080),
                     Scale:          1.90,
                     TextColor:      local.trimming
-                                        ? local.focusedTrack == Once(tickJ)
-                                            ? CustomColor(255, 0, 0, 255)
-                                            : DisabledColor()
+                                        ? SolidRed()
                                         : local.dragTarget == Drag.Track && local.slideTrack == Once(tickJ)
                                             ? OPT_HOVER_COLOR
-                                            : local.focusedTrack == Once(tickJ)
-                                                ? Color.White
-                                                : Once(TRACK_COLORS[tickJ]),
+                                            : Once(TRACK_COLORS[tickJ]),
                     Reevaluation:   InworldTextRev.VisibleToPositionAndColor,
                     Clipping:       Clipping.DoNotClip,
                     Spectators:     Spectators.VisibleNever);
@@ -352,6 +357,7 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
                 DestroyTexts(markerTexts[tickJ]);
             else
                 markerTracks += tickJ;
+
             markerTexts[tickJ] = ids;
         }
         else if (markerTracks.Contains(tickJ) && (trackFrames[tickJ] == 0 || !(timelineOpen || closing)))
@@ -369,15 +375,15 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
 playervar String[] trackTimes;
 playervar Number[] timeFrames; // plain, a slide changes it every tick
 playervar Number[] timeTexts!;
-playervar Number[] timeTracks!; // the tracks with frames when the timestamps were made
+playervar Number[] timeTracks!; // the tracks whose timestamps exist, while "track timestamps" runs
 
 rule: "track times"
 Event.OngoingPlayer
 if (timelineOpen)
 if (!recording)
-if (TRACK_IDS.IsTrueForAny(t => MarkerStart(t, player) != timeFrames[t] || MarkerEnd(t, player) != timeFrames[t + MAX_TRACKS]))
+if (TRACK_IDS.IsTrueForAny(t => TrackStart(t, player) != timeFrames[t] || TrackEnd(t, player) != timeFrames[t + MAX_TRACKS]))
 {
-    timeFrames = TRACK_IDS.Map(t => MarkerStart(t, player)).Append(TRACK_IDS.Map(t => MarkerEnd(t, player)));
+    timeFrames = TRACK_IDS.Map(t => TrackStart(t, player)).Append(TRACK_IDS.Map(t => TrackEnd(t, player)));
     trackTimes = timeFrames.Map(f => FormattedFrameToSec(f));
     MinWait();
     LoopIfConditionIsTrue();
@@ -387,63 +393,93 @@ rule: "track timestamps"
 Event.OngoingPlayer
 if (timelineOpen)
 {
-    timeTracks = TRACK_IDS.Filter(t => TrackFrames(t, player) > 0);
-    Number[] ids! = [];
-    
-    for (tickJ = 0; tickJ < 2 * MAX_TRACKS; tickJ++)
+    // only tracks that gained or lost frames get texts made or destroyed (remaking all passes the text limit), all go once the timeline is hidden
+    timeTracks = [];
+
+    while (true)
     {
-        if (timeTracks.Contains(tickJ % MAX_TRACKS))
+        tickI = timelineOpen || !AlmostEqual(timelineUiYPos.Last, ANIM_HIDDEN_Y); // texts shown
+
+        for (tickJ = 0; tickJ < 2 * MAX_TRACKS; tickJ++)
         {
-            CreateInWorldText(
-                VisibleTo:      !local.recording ? player : null,
-                Header:         local.trackTimes[Once(tickJ)],
-                Position:       UiPos(FrameToTrackX(local.timeFrames[Once(tickJ)]), Ui.TrackEnds),
-                Scale:          0.65,
-                TextColor:      Color.White,
-                Reevaluation:   InworldTextRev.VisibleToPositionAndString,
-                Clipping:       Clipping.DoNotClip,
-                Spectators:     Spectators.VisibleNever);
-            ids += LastTextID();
+            tickK = tickI && TrackFrames(tickJ % MAX_TRACKS, player) > 0;
+
+            if (tickK != timeTracks.Contains(tickJ % MAX_TRACKS))
+            {
+                if (tickK)
+                {
+                    CreateInWorldText(
+                        VisibleTo:      !local.recording ? player : null,
+                        Header:         local.trackTimes[Once(tickJ)],
+                        Position:       UiPos(FrameToTrackX(local.timeFrames[Once(tickJ)]), Ui.TrackEnds),
+                        Scale:          0.65,
+                        TextColor:      Color.White,
+                        Reevaluation:   InworldTextRev.VisibleToPositionAndString,
+                        Clipping:       Clipping.DoNotClip,
+                        Spectators:     Spectators.VisibleNever);
+                    timeTexts[tickJ] = LastTextID();
+                }
+                else
+                    DestroyInWorldText(timeTexts[tickJ]);
+            }
         }
+
+        timeTracks = TRACK_IDS.Filter(t => TrackFrames(t, player) > 0);
+
+        if (!tickI)
+            break;
+
+        WaitUntil((!timelineOpen && AlmostEqual(timelineUiYPos.Last, ANIM_HIDDEN_Y))
+            || TRACK_IDS.IsTrueForAny(t => (TrackFrames(t, player) > 0) != timeTracks.Contains(t)), 99999);
     }
-
-    DestroyTexts(timeTexts); // after, so nothing blinks
-    timeTexts = ids;
-
-    WaitUntil((!timelineOpen && AlmostEqual(timelineUiYPos.Last, ANIM_HIDDEN_Y))
-        || TRACK_IDS.IsTrueForAny(t => (TrackFrames(t, player) > 0) != timeTracks.Contains(t)), 99999);
-
-    if (!timelineOpen)
-    {
-        DestroyTexts(timeTexts);
-        timeTexts = [];
-    }
-
-    LoopIfConditionIsTrue();
 }
 
-playervar Number trimWarnText!;
+playervar Number[] trimTexts!;
+playervar String trimSummary!; // built on the server since it saves elements (texts cant call subroutines, a regular formatted string would call FormattedFrameToSec twice)
+
+void TrimSummary() playervar "trim - summary"
+{
+    tickK = trimEnd - trimStart;
+    FrameText();
+    trimSummary = <"Track trimming is permanent, and can't be undone\n\n<0>",
+    TrimChanged() ? <"Final cut length: <0> (<1> frames)\nClick and confirm with \"Apply Trim\"\n\n", frameText, tickK> : "">;
+}
+
 rule: "trim warning"
 Event.OngoingPlayer
 if (trimming)
 {
+    TrimSummary();
     CreateInWorldText(
-        VisibleTo:      player,
-        Header:         !TrimChanged() 
-                            ? "Trim edits are permanent, and can't be undone. Press the trim button to cancel"
-                            : "Trim edits are permanent, and can't be undone. Press the trim button twice to confirm, or close the timeline to cancel",
+        VisibleTo:      timelineOpen ? player : null,
+        Header:         trimSummary,
         Position:       RenderPosOf(0, TRACK_BUDGET_Y),
-        Scale:          1.2,
-        TextColor:      CustomColor(255, 0, 0, 255),
+        Scale:          1.5,
+        TextColor:      SolidRed(),
         Reevaluation:   InworldTextRev.VisibleToPositionAndString,
         Clipping:       Clipping.DoNotClip,
         Spectators:     Spectators.VisibleNever);
-    trimWarnText = LastTextID();
+    trimTexts = [LastTextID()];
+
+    for (tickI = 0; tickI < 2; tickI++)
+    {
+        CreateInWorldText(
+            VisibleTo:      timelineOpen && [trimStart, trimEnd][Once(tickI)] != recStart + Once(tickI) * recFrames ? player : null,
+            Header:         tickI != 1 ? "[" : "]",
+            Position:       UiPos(FrameToTrackX(local.recStart + Once(tickI) * local.recFrames), Ui.Seeker, 0.0080),
+            Scale:          1.90,
+            TextColor:      DisabledColor(),
+            Reevaluation:   InworldTextRev.VisibleToAndPosition,
+            Clipping:       Clipping.DoNotClip,
+            Spectators:     Spectators.VisibleNever);
+        trimTexts += LastTextID();
+    }
+
     CreateCursor();
 
     WaitUntil(!trimming, 99999);
 
-    DestroyInWorldText(trimWarnText);
+    DestroyTexts(trimTexts);
 }
 
 rule: "open menu toggle"
@@ -462,11 +498,13 @@ if (!IsReloadHeld()) // reload + interact x2 is the recording keybind
 
     if (timelineOpen)
     {
+        timelineView = timelineFrames; // "timeline zoom" only eases while open, the first open would ease in from 0
         facingX = HorizontalAngleFromDirection(Facing());
         facingY = VerticalAngleFromDirection(Facing());
         SetAimSpeed(player, 10);
         CancelActions(); // stop holding abilities
         ApplyMovementState(); // also disallows buttons
+        DisableHeroHud();
     }
     else if (recordArmed)
     {
@@ -480,15 +518,13 @@ if (!IsReloadHeld()) // reload + interact x2 is the recording keybind
 void CloseTimeline() playervar "tl - close"
 {
     recordArmed = false; // any other close cancels an armed take, it would start the countdown
-
-    if (trimming) // only the trim button's confirmation cuts
-        EndTrim();
     timelineOpen = false;
     canUseKeybinds = false;
     firstPersonKeysUp = false; // Space that started playback doesnt detach
     trackMenuOpen = false;
     optionsMenuOpen = false;
     SetAimSpeed(player, 100);
+    EnableHeroHud();
     ApplyMovementState();
 }
 
@@ -514,6 +550,7 @@ if (Abs(ThrottleX()) <= 0.5)
 
 // a slide's zoom (and any other length change) eases. a recording grows the length every tick and sets the view with it
 playervar Number timelineView;
+playervar Number trimEndShown!;
 rule: "timeline zoom"
 Event.OngoingPlayer
 if (timelineOpen)
@@ -522,6 +559,7 @@ if (timelineView != timelineFrames)
     timelineView = Abs(timelineView - timelineFrames) < 1 
                         ? timelineFrames 
                         : Lerp(timelineView, timelineFrames, ANIM_SPEED);
+    trimEndShown = timelineView == timelineFrames ? trimEnd : Lerp(trimEndShown, trimEnd, ANIM_SPEED);
     MinWait();
     LoopIfConditionIsTrue();
 }

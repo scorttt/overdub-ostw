@@ -25,6 +25,7 @@ if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEE
     if (dragTarget == Drag.Track)
     {
         slideTrimAtEnd = trimEnd >= timelineFrames;
+        trimEndShown = trimEnd;
         timelineFrames = Max(timelineFrames, Min(timelineFrames + trackFrames[slideTrack], MAX_TOTAL_SAMPLES));
         tickK = TrackLabelFrame(slideTrack, player) / timelineFrames * TRACK_WIDTH - TRACK_HALF - hoverX; // how far the cursor moves
         facingX += tickK;
@@ -40,34 +41,34 @@ if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEE
 
         if (slideTrimAtEnd)
             trimEnd = timelineFrames;
-
-        canUseKeybinds = false; // a nudge key still held would step the playhead
     }
+
+    if (dragTarget > Drag.Seeker)
+        canUseKeybinds = false; // a nudge key still held would step the playhead
 
     dragTarget = Drag.None;
 }
 
 rule: "drag"
 Event.OngoingPlayer
-if (timelineOpen) // closing it ends a trim, a bracket would move after
 if (IsPrimaryHeld())
 if (IsDragging(player))
 {
     tickK = -1; // frame the drag snaps to
 
-    // the seeker and the handles snap to the track ends
-    if (dragTarget != Drag.Track)
+    // the seeker snaps to the track ends, the handles dont snap
+    if (dragTarget == Drag.Seeker)
     {
         tickK = TRACK_IDS.Filter(t => TrackFrames(t, player) > 0).Map(t => TrackEnd(t, player))
             .Filter(f => Abs(FrameToTrackX(f, player) - hoverX) < SNAP_DIST).Append(-1).First;
     }
 
-    // a handle snapping past the other one follows the cursor instead
-    if (tickK == -1 || (dragTarget == Drag.LHandle && tickK > trimEnd) || (dragTarget == Drag.RHandle && tickK < trimStart))
+    if (tickK == -1)
     {
-        tickK = dragTarget == Drag.Track 
-                    ? timelineFrames * (hoverX + TRACK_HALF) / TRACK_WIDTH 
-                    : TrackXToFrame(hoverX, player);
+        // an end handle marks the edge after its last frame, so it rounds to the nearest edge
+        tickK = dragTarget == Drag.Track
+                    ? timelineFrames * (hoverX + TRACK_HALF) / TRACK_WIDTH
+                    : TrackXToFrame(hoverX + (dragTarget == Drag.RHandle ? TRACK_HALF / timelineView : 0), player);
     }
 
     switch (dragTarget)
@@ -76,9 +77,8 @@ if (IsDragging(player))
             currFrame = Clamp(tickK, trimStart, trimEnd);
             break;
 
-        // in trim mode the focused track's brackets are the trim handles, kept on its frames and a frame apart
+        // in trim mode the trim handles are the focused track's brackets, kept on its frames and a frame apart
         case Drag.LHandle:
-        case Drag.TrimFrom:
             trimStart = trimming ? Clamp(tickK, recStart, trimEnd - 1) : Clamp(tickK, 0, trimEnd);
 
             if (currFrame < trimStart)
@@ -90,7 +90,6 @@ if (IsDragging(player))
             break;
 
         case Drag.RHandle:
-        case Drag.TrimTo:
             trimEnd = trimming ? Clamp(tickK, trimStart + 1, recStart + recFrames) : Clamp(tickK, trimStart, timelineFrames);
 
             if (currFrame > trimEnd)
@@ -137,19 +136,23 @@ if (IsDragging(player))
 
     }
 
+    if (trimming && dragTarget != Drag.Seeker)
+        TrimSummary();
+
     MinWait();
     LoopIfConditionIsTrue();
-} 
+}
 
+// moves a slid track or trim handle by a frame, the handles map the cursor to frames by the view
 rule: "slide nudge"
 Event.OngoingPlayer
-if (dragTarget == Drag.Track)
+if (dragTarget > Drag.Seeker)
 if (IsUltimateHeld() || IsAbility2Held())
 {
     dragNudged = true;
     tickJ = IsAbility2Held() ? 1 : -1; // E later, Q earlier
-    
-    tickK = tickJ * TRACK_WIDTH / timelineFrames;
+
+    tickK = tickJ * TRACK_WIDTH / (dragTarget == Drag.Track ? timelineFrames : timelineView);
     facingX += tickK;
     hoverX += tickK;
     WaitIfTrue(0.125);
