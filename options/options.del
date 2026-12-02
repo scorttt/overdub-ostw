@@ -117,10 +117,8 @@ void ApplyOptions() playervar "opt - apply options"
 }
 
 globalvar Number[] SLIDER_MIN! = [0, 1];
-Number[] SLIDER_MAX: [500, 0];
-Number[] SLIDER_STEP: [5, 1];
 
-Number SliderMax(Number k, Player p = local): k == Slider.Health ? MaxHealth(p) : SLIDER_MAX[k];
+Number SliderMax(Number k, Player p = local): k == Slider.Health ? MaxHealth(p) : 500;
 
 // item tables, one entry per Item, filled by InitOptionTables. children (parent != Item.None) only show while their parent is expanded
 globalvar Number[] OPT_KIND;

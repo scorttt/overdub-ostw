@@ -116,7 +116,7 @@ void CreateOptionTexts()
             Text:             "",
             Position:         RenderPosOf(Once(OPT_COL_X[OPT_COL[tickI]]), local.optY[Once(tickI)] - OPT_SLIDER_PROG_Y),
             Scale:            0,
-            ProgressBarColor: local.optDrag == Once(tickI) ? OPT_HOVER_COLOR : Color.White,
+            ProgressBarColor: IsHovered(Once(HIT_OPT + tickI)) || local.optDrag == Once(tickI) ? OPT_HOVER_COLOR : Color.White,
             Reevaluation:     ProgressBarWorldEvaluation.VisibleToPositionValuesAndColor,
             Clipping:         Clipping.DoNotClip);
         optBars += LastTextID();
@@ -208,8 +208,7 @@ if (optDrag != Item.None)
 {
     tickI = OPT_COL_X[OPT_COL[optDrag]];
     tickJ = OPT_ARG[optDrag];
-    tickK = SLIDER_MIN[tickJ] + Clamp((CursorX(player) - tickI) / (OPT_SLIDER_HALF * 2) + 0.5, 0, 1) * (SliderMax(tickJ, player) - SLIDER_MIN[tickJ]);
-    tickK = Near(tickK / SLIDER_STEP[tickJ]) * SLIDER_STEP[tickJ];
+    tickK = Near(SLIDER_MIN[tickJ] + Clamp((CursorX(player) - tickI) / (OPT_SLIDER_HALF * 2) + 0.5, 0, 1) * (SliderMax(tickJ, player) - SLIDER_MIN[tickJ]));
 
     if (optDragValue != tickK)
         optDragValue = tickK;
