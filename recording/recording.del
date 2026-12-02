@@ -270,6 +270,14 @@ if (!timelineOpen)
 
     while (recordArmed && !timelineOpen && (end == -1 || Time() < end))
     {
+        // hero swaps from the spawn room wouldve kept frames from a different hero
+        if (punchGuides && !RetakeHeroMatches())
+        {
+            recordArmed = false;
+            SmallMessage(player, <"Retake cancelled, track <0> was recorded as <1>", focusedTrack + 1, trackHero[focusedTrack]>);
+            break;
+        }
+
         tickJ = !punchGuides || PunchLinedUp();
 
         if (tickJ && end == -1)
