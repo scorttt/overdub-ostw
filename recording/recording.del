@@ -15,7 +15,7 @@ void SlotRecChunk() playervar "rec - slot chunk"
     if (recSlotsUsed == REC_SLOTS)
         FlushRecSlots();
 
-    switch (recSlotsUsed)
+    unchecked switch (recSlotsUsed)
     {
         case 0:  recSlot0 = recChunk;  break;
         case 1:  recSlot1 = recChunk;  break;

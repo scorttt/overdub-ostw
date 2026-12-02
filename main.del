@@ -31,3 +31,30 @@ import "export/export.del";
 import "export/import.del";
 
 // import "tests/dbg.del";
+
+// Number placehldFrames: 3750;
+// rule: "placeholder track"
+// Event.OngoingPlayer
+// if (player == host)
+// {
+//     BeginTake(0);
+
+//     for (Number s! = 0; s < placehldFrames; s++)
+//     {
+//         recBuf += {Pos: PosOf(), Look: Vector(0, 0, 0), Ctrl: Vector(0, 0, 0)};
+//         RecLevelsUp();
+
+//         if (s % CHUNK_SIZE == 0)
+//             MinWait();
+//     }
+
+//     RecLevelsFlush();
+
+//     trackStart[0] = 0;
+//     trackFrames[0] = placehldFrames;
+//     LoadTrack(focusedTrack);
+//     UpdateTimelineFrames();
+//     trimEnd = timelineFrames;
+
+//     WaitUntil(false, 99999); // a running rule doesnt fire again, so deleting the track doesnt recreate it
+// }

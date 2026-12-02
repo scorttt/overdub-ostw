@@ -199,7 +199,7 @@ void BotPressTaps(Number f!, Number t!) playervar "bot - press taps"
 // botChunkA = chunk tickI of track t
 void ReadChunkToA(Number t!) playervar "bot - read chunk"
 {
-    switch (t)
+    unchecked switch (t)
     {
         case 0:  botChunkA = trackChunks0[tickI];  break;
         case 1:  botChunkA = trackChunks1[tickI];  break;

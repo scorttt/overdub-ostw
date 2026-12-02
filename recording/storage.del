@@ -94,29 +94,18 @@ playervar Vector readPos;
 playervar Vector readLook;
 playervar Vector readCtrl;
 
-void ClearTrack(Number t!) playervar "rec - clear track"
+// track t emptied. recTake is free outside the tick it's used in, except while exporting or trimming (tracksBusy)
+void ClearTrack(in Number t)
 {
-    switch (t)
-    {
-        case 0:  trackChunks0 = [];  break;
-        case 1:  trackChunks1 = [];  break;
-        case 2:  trackChunks2 = [];  break;
-        case 3:  trackChunks3 = [];  break;
-        case 4:  trackChunks4 = [];  break;
-        case 5:  trackChunks5 = [];  break;
-        case 6:  trackChunks6 = [];  break;
-        case 7:  trackChunks7 = [];  break;
-        case 8:  trackChunks8 = [];  break;
-        case 9:  trackChunks9 = [];  break;
-        case 10: trackChunks10 = []; break;
-        case 11: trackChunks11 = []; break;
-    }
+    recTake = [];
+    tickI = 0;
+    CutAppendTrackStage(t);
 }
 
 // recTake = track t
 void LoadTrackStage(Number t!) playervar "rec - load stage"
 {
-    switch (t)
+    unchecked switch (t)
     {
         case 0:  recTake = trackChunks0;  break;
         case 1:  recTake = trackChunks1;  break;
@@ -136,7 +125,7 @@ void LoadTrackStage(Number t!) playervar "rec - load stage"
 // recTake's chunks onto the end of track t
 void AppendTrackStage(Number t!) playervar "rec - append stage"
 {
-    switch (t)
+    unchecked switch (t)
     {
         case 0:  trackChunks0  += recTake; break;
         case 1:  trackChunks1  += recTake; break;
@@ -154,9 +143,9 @@ void AppendTrackStage(Number t!) playervar "rec - append stage"
 }
 
 // track t cut to its first tickI chunks, with recTake's chunks after them. one write, a write into a stored track is a load spike
-void CutAppendTrackStage(in Number t)
+void CutAppendTrackStage(Number t!) playervar "rec - cut append stage"
 {
-    switch (t)
+    unchecked switch (t)
     {
         case 0:  trackChunks0 =  trackChunks0 .Slice(0, tickI) + recTake; break;
         case 1:  trackChunks1 =  trackChunks1 .Slice(0, tickI) + recTake; break;
@@ -179,7 +168,7 @@ void ReadTrackSample(Number t!, Number s!) playervar "rec - read Sample"
     tickI = Floor(s / CHUNK_SIZE);
     tickJ = s % CHUNK_SIZE;
 
-    switch (t)
+    unchecked switch (t)
     {
         case 0:
             readPos = trackChunks0[tickI][tickJ].Pos;

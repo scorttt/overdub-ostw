@@ -91,6 +91,7 @@ Newer versions of Overdub use a smaller export format, but still import older ex
 - All tracks together can be at most 10 minutes (37500 frames) to prevent server crashes, recording stops when the total reaches that. Stored tracks cause server load spikes as a recording grows, risking a server crash in extreme cases.
 - Exports are utilizing [swinging door compression](https://github.com/emrumo/swingingdoor) to fit within the Workshop’s element limit since Overdub is quite heavy element wise. This makes exports very slightly lossy, positions can be off by up to 1 cm, and facing (aim) by up to 0.015° in the worst case. Height while on the ground is marginally lossy. Inputs and health are not lossy at all. 
     - An important caveat is that re-exporting an import slowly increases the error each time it’s re-exported (~0.01° more facing error per re-export), so be conservative with re-exports if you plan to reuse the same track(s). Newly recorded tracks are not affected by this.
+- Exporting and importing only works with the game's text language set to English. Exports are written in English Workshop code, and Workshop refuses to paste code written in a different language than your own. Hero and map names in an export follow the exporter's language too. Accounting for each language would not only add unnecessary element overhead for a niche usecase, but would add something that I would have to manually keep up to date with if Blizzard were to update their localizations.
 - reading the code in game will probably give you an aneurysm
 
 ## Compiling
@@ -112,6 +113,9 @@ scripts/
 ```
 With Overdub's `main.del` open and focused in VSCode, press `Ctrl+Alt+C` to copy the compiled workshop code into your clipboard that can then be pasted into Overwatch.
 Please note that Flatpak/Snap builds of VSCode do not share the clipboard with other applications, use VSCode's output window instead; otherwise you'll have to figure something else out for a workaround.
+
+### Why is there an `unchecked switch` statement that errors?
+I compile Overdub with a personal fork of OSTW that won't be released publicly. It adds a variety of element savings and adds an `unchecked switch` statement that regular OSTW doesn't have, so with regular OSTW those switches fail to compile with a syntax error. To fix it, delete the word `unchecked` in front of the 6 `unchecked switch` lines in `recording/storage.del`, `recording/recording.del` and `playback/bots.del`. Will compile as normal switches and work the same, just with ~350 more elements. The fork's other element savings are also missing from a regular OSTW build, so it comes out larger overall and leaves less room for imports under the element limit.
 
 ### Linux
 
