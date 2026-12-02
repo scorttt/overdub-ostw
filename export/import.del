@@ -145,9 +145,11 @@ if (IsAlive())
     {
         CreateHudText(
             VisibleTo:      All(),
-            Text:           <" \n<0> Import failed! One or more [IMPORT <1>] parts is missing and/or incorrect, paste the whole export again", IconString(Icon.Warning), importStamp>,
+            Header:         IconString(Icon.Warning),
+            Text:           <"Import failed! One or more [IMPORT <0>] parts is missing and/or incorrect, paste the whole export again", importStamp>,
             Location:       Location.Top,
-            SortOrder:      0,
+            SortOrder:      99,
+            HeaderColor:    Color.Red,
             TextColor:      Color.Red,
             Reevaluation:   HudTextRev.VisibleTo,
             Spectators:     Spectators.DefaultVisibility);
@@ -158,13 +160,17 @@ if (IsAlive())
 
     if (importMap != loadedMap)
     {
-        // one text, the two lines are its subheader and text. a map's name has the expected map in its name, e.g. King's Row (Winter)
         CreateHudText(
             VisibleTo:      All(),
-            Subheader:      <" \n<0> Warning: current map is not the same as the import's map! Expected <1>", IconString(Icon.Warning), importMap>,
-            Text:           <"<0> is loaded<1>", loadedMap, StringContains(importMap, loadedMap) || StringContains(loadedMap, importMap) ? ", is this the same map variant?" : "">,
+            Header:         IconString(Icon.Warning),
+            Subheader:      <"Expected <0>, <1> is loaded<2>", importMap, loadedMap, 
+                                StringContains(importMap, loadedMap) || StringContains(loadedMap, importMap) 
+                                    ? " (Is this the same map variant?)" 
+                                    : "">,
+            Text:           "Warning: current map is not the same as the import's map!",
             Location:       Location.Top,
-            SortOrder:      3,
+            SortOrder:      99,
+            HeaderColor:    Color.Yellow,
             SubheaderColor: Color.Yellow,
             TextColor:      Color.Yellow,
             Reevaluation:   HudTextRev.VisibleTo,
