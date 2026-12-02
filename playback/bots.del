@@ -423,7 +423,7 @@ if (EntityExists(botOwner))
             if (botDriven && IsAlive() && !botMoving && !botSampleDead)
             {
                 botMoving = true;
-                botThrottle = Vector(readPos.X, 0, readPos.Z);
+                botThrottle = FlatVector(readPos);
                 tickI = BotLeadS(BotClockFrame());
                 botForcePos = BotLeadPos(tickI);
 
@@ -614,7 +614,7 @@ if (EntityExists(botOwner))
                 }
 
                 botFacing = LookDir(readLook);
-                botThrottle = Vector(readPos.X, 0, readPos.Z);
+                botThrottle = FlatVector(readPos);
 
                 if (botBtn % Bit.UsingAb1 != botButtons)
                     SetBotButtons(); // loops with tickI, so after the reads above

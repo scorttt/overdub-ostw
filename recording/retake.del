@@ -35,7 +35,7 @@ Number RetakeStart(Player p = player): Min(p.currFrame, p.recStart + p.recFrames
 Boolean RetakeKeepsFrames(): HasRecording() && currFrame > recStart; // from the track's start (or with no track) nothing would be kept
 Boolean RetakeHeroMatches(): HeroOf() == trackHero[focusedTrack];
 Boolean RetakeInTrim(): recStart + recFrames > trimStart; // a track that ends before the trim start would be retaken outside the trim
-Boolean PunchInRing(): DistanceBetween(Vector(PosOf().X, 0, PosOf().Z), Vector(punchRing.X, 0, punchRing.Z)) <= PUNCH_POS_RADIUS;
+Boolean PunchInRing(): Mag(FlatVector(PosOf() - punchRing)) <= PUNCH_POS_RADIUS;
 Boolean PunchAtSpot(): DistanceBetween(PosOf(), punchPos) <= PUNCH_POS_RADIUS;
 Boolean PunchInPlace(): punchAir ? punchHeld && PunchAtSpot() : PunchInRing();
 Boolean PunchAimed(): DistanceBetween(EyePos() + Facing() * DistanceBetween(EyePos(), punchAim), punchAim) <= punchAimR;
@@ -97,7 +97,7 @@ void PunchRelease() playervar "rec - retake release"
     ApplyMovementState();
     Vector ground! = WalkableBelow(PosOf());
 
-    if (DistanceBetween(Vector(PosOf().X, 0, PosOf().Z), Vector(ground.X, 0, ground.Z)) > PUNCH_POS_RADIUS)
+    if (Mag(FlatVector(PosOf() - ground)) > PUNCH_POS_RADIUS)
         Teleport(player, ground);
 }
 
