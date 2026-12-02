@@ -15,12 +15,15 @@ An Overwatch workshop mode built on [OSTW](https://github.com/ItsDeltin/Overwatc
         - Jump to the trim start/end (Shift + A / D)
         - Loop playback between trim markers
         - Change Hero
-    - Trimming (drag the handles)
+    - Trim markers (drag the handles), playback stays between them
     - Scrubbing (drag the seeker), handles and seeker snap to track ends
+    - Track sliding (drag a track's label to move the track along the timeline), track brackets colliding with either end of the timeline will zoom in/out
+    - Track trimming (the X button), the trim handles become the focused track's brackets. Drag them, then click Apply Trim and confirm to cut the track. Cutting is permanent. Click X again to cancel
     - Teleport to the focused track (Go To Track) or cycle teleport between each objective (Go to Objective)
     - Up to 12 tracks, switched with the track buttons or the Track menu
-        - Each track in the menu has a Hide/Show button, team toggle, and a delete button
+        - Each track in the menu has a Hide/Show button, team toggle, Copy button, and a delete button
             - A hidden track has no bot, but stays on the timeline and in exports
+            - After copying a track, empty tracks show Paste, which pastes a copy of it there if the 10 minute budget has room
         - The Team button sets the focused track's bot to ally or enemy
 - **Recording**, with chunking to keep server and client performance at bay
     - Bot playback of player actions, with synchronous playback
