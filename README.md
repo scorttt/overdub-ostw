@@ -118,7 +118,7 @@ With Overdub's `main.del` open and focused in VSCode, press `Ctrl+Alt+C` to copy
 Please note that Flatpak/Snap builds of VSCode do not share the clipboard with other applications, use VSCode's output window instead; otherwise you'll have to figure something else out for a workaround.
 
 ### Why is there an `unchecked switch` statement that errors?
-I compile Overdub with a personal fork of OSTW that won't be released publicly. It adds a variety of element savings and adds an `unchecked switch` statement that regular OSTW doesn't have, so with regular OSTW those switches fail to compile with a syntax error. To fix it, delete the word `unchecked` in front of the 6 `unchecked switch` lines in `recording/storage.del`, `recording/recording.del` and `playback/bots.del`. Will compile as normal switches and work the same, just with ~350 more elements. The fork's other element savings are also missing from a regular OSTW build, so it comes out larger overall and leaves less room for imports under the element limit.
+I compile Overdub with a personal fork of OSTW that won't be publicly released. It adds a variety of element saving optimizations and adds an `unchecked switch` statement that regular OSTW doesn't have, so with regular OSTW those switches fail to compile with an error. To fix it, delete any mentions of `unchecked` in front of the 6 `unchecked switch` lines in `recording/storage.del`, `recording/recording.del` and `playback/bots.del`. Will compile as normal switches and will work the same. Any compiles from regular OSTW will come out about 4-5% larger element count overall.
 
 ### Linux
 
