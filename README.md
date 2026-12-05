@@ -87,7 +87,7 @@ Newer versions of Overdub use a smaller export format, but still import older ex
 - Menus will only display correctly if the game is running at a 16:9 resolution, FOV is set to 103, and ingame language is not set to Traditional/Simplified Chinese, Japanese, Korean, Thai, or Russian.
 - Overdub is designed to be used by only one human player in a lobby, not with multiple human players, results will vary with more than one human player.
 - Overdub cannot be used in other custom gamemodes.
-- It is not possible for bots to use skins. For this reason, skins are disabled for consistency and to allow for more bots to be spawned.
+- It's not possible for bots to use skins.
 - Overdub keybinds were set with the intention that the default keybinds are used, such as the keys for movement (WASD), interact (F), melee (V), reload (R), primary/secondary fire (LMB/RMB), ability buttons (LShift, E), crouch (LCtrl), and ultimate (Q). It's not possible for keybinds to be set to an individual key or be setting agnostic.
 - Instant ult and 0% cooldown is enabled to get around hero inconsistencies in workshop (see https://workshop.codes/wiki/articles/ow2-workshop-changesbugs). Certain abilities like Tracer recall will always have a cooldown regardless of setting or workshop workaround.
 - A track (an individual hero and its recorded actions) can be at most 2 minutes (7500 frames) long, recording will automatically stop when it reaches that limit. Up to 12 tracks can be recorded.

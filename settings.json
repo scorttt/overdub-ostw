@@ -11,8 +11,7 @@
     "All": {
       "Respawn Time Scalar": 100,
       "Hero Limit": "Off",
-      "Game Mode Start": "Manual",
-      "Skins": "Off"
+      "Game Mode Start": "Manual"
     },
     "Control": { "Limit Roles": "Off" },
     "Escort": { "Limit Roles": "Off" },
@@ -26,10 +25,9 @@
       }
   },
   "Extensions": { 
-    "Beam Effects": true,
     "Play More Effects": true, 
     "Spawn More Dummy Bots": true
   },
   "Mode Name": "Overdub",
-  "Description": "Record actions that are played back as bots on an editable timeline.\nCode: EV3MT\nSupport me: https://scort.cc/donate\n1.1.0 | Dec 02, 2026"
+  "Description": "Record actions that are played back as bots on an editable timeline.\nCode: EV3MT\nSupport me: https://scort.cc/donate\n1.1.1 | Dec 04, 2026"
 }
