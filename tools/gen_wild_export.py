@@ -1,6 +1,6 @@
 # Writes tests/wild-10min.txt: 8 synthetic tracks of wild play, 37,500 frames together (MAX_TOTAL_SAMPLES), to measure
 # what a full 10-minute export costs in elements at the worst realistic data rate:
-#   python tools/gen_wild_export.py [--seed N]
+#   python tools/gen_wild_export.py [--seed N] [--worst]
 # fast aim with flicks and mouse noise, ADAD strafing, jumps, dashes, blinks, flight, deaths and respawns, held fire,
 # ability presses, and health changing often (damage, heals over time). decoded back and checked like gen_test_exports
 
@@ -203,6 +203,23 @@ def wild_track(k, n, rnd):
     return T
 
 
+# --worst: every frame forces the widest key on every channel, 19 chars a frame. height jumps over 2000 steps (0.49 m) and
+# yaw over 20 degrees make absolute position and facing keys, and health changing makes a full steps key
+def worst_track(k, n, rnd):
+    T = G.Track(k, HEROES[k % len(HEROES)][1], k % 2, 0, n, [])
+    bits = (PRIMARY, SECONDARY, AB1, AB2, ULT, JUMP, CROUCH, MELEE, RELOAD, IN_USE1, IN_USE2)
+    py, yaw = 0.0, 0.0
+    for s in range(n):
+        py = (py + rnd.uniform(1, 29)) % 30
+        yaw += rnd.uniform(21, 339)
+        T.x[s], T.y[s], T.z[s] = rnd.uniform(-60, 60), py, rnd.uniform(-60, 60)
+        T.yaw[s], T.pitch[s] = G.wrap(yaw), rnd.uniform(-89, 89)
+        T.b[s] = sum(bit for bit in bits if rnd.random() < 0.5)
+        T.hp[s] = q_hp(rnd.uniform(1, 200))
+        T.tx[s], T.tz[s] = rnd.uniform(-1, 1), rnd.uniform(-1, 1)
+    return T
+
+
 class Measured(G.Encoder):
     # chars per channel: position, facing, steps
     def __init__(self, *a):
@@ -225,11 +242,14 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--out", default=os.path.join(TESTS, "wild-10min.txt"))
+    ap.add_argument("--worst", action="store_true", help="movement impossible in play, the most chars a frame can cost")
+    ap.add_argument("--out")
     args = ap.parse_args()
+    args.out = args.out or os.path.join(TESTS, "wild-worst-10min.txt" if args.worst else "wild-10min.txt")
     rnd = random.Random(args.seed)
     per = FRAMES // TRACKS
-    src = [wild_track(k, per + (1 if k < FRAMES % TRACKS else 0), rnd) for k in range(TRACKS)]
+    gen = worst_track if args.worst else wild_track
+    src = [gen(k,per + (1 if k < FRAMES % TRACKS else 0), rnd) for k in range(TRACKS)]
     total = sum(T.n for T in src)
     enc = Measured(0.0057, 0.01)
     data = enc.encode(src, 0, len(src), 0, max(T.n for T in src))
