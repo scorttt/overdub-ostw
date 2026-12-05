@@ -31,7 +31,6 @@ playervar Vector botFacing;      // recorded facing, StartFacing() turns a drive
 playervar Boolean botFacingLocked!; // human only, camera is locked to the recorded facing
 playervar Number botFacingFrame!;   // human only, frame the camera was last turned to while the timeline is open
 playervar Number botDiedAt!;       // human only, frame a kill volume killed them at, -2 once the recording is dead too, -1 alive
-playervar Number botRetapFrame!;   // frame an ability was last tapped again to match the recording
 // a pass of the loop in "bot playback" runs every tick while the playhead moves without driving the bot (seek, fast forward, rewind), its values are plain variables
 playervar Number botKey;        // the owner's playKey, the driven loop and the idle sleep run until it changes
 playervar Number botStart;
@@ -55,15 +54,14 @@ globalvar Number CORRECT_LEAD; // not extended var to save elements
 
 // frames a dummy bot reads and presses its held buttons ahead. at most CORRECT_LEAD, the lead-ins are that long
 globalvar Number BUTTON_LEAD!;
-Number BotBtnS(Number f): Min(f - botStart + BUTTON_LEAD, botFrames - 1); // f from BotClockFrame, the sample a dummy bot's buttons are read from
 Number BotLedBits(Number b): b % Bit.Ground;
+Number BotBtnS(Number f): Min(f - botStart + BUTTON_LEAD, botFrames - 1); // f from BotClockFrame, the sample a dummy bot's buttons are read from
 
 // frames the throttle reads ahead, it lags less than the position. at most CORRECT_LEAD
 Number THROTTLE_LEAD: Min(WorkshopSettingInteger("B. Bot Timing", "Bot Throttle Lead (Frames, At Most The Position Lead)", 3, 0, 15, 2), CORRECT_LEAD);
 
 Number TAP_CATCHUP: 4; // most frames a playhead jump presses the skipped taps of, the rest of a longer jump is dropped
 
-Number RETAP_FRAMES: 10;
 Number FIRST_PERSON_DEATH_WAIT: 30; // amount of frames the dead human waits for the recording to die where they did
 Number RESET_REST: 0.25; // seconds the playhead rests before a seeked bot's consumables are reset, instead of on every seeked frame
 
@@ -146,12 +144,7 @@ void SetBotButtons() playervar "bot - set buttons"
         if (Floor(botBtn / (2 ^ tickI)) % 2 != Floor(botButtons / (2 ^ tickI)) % 2)
         {
             if (HasBit(botBtn, 2 ^ tickI))
-            {
                 StartHoldingButton(player, BOT_BUTTONS[tickI]);
-
-                if ([Bit.Ability1, Bit.Ability2].Contains(<Bit>(2 ^ tickI))) // fresh ability presses get RETAP_FRAMES to start before tapped again
-                    botRetapFrame = botF; // driven loop's frame
-            }
             else
                 StopHoldingButton(player, BOT_BUTTONS[tickI]);
         }
@@ -236,8 +229,8 @@ void LoadBotWindow() playervar "bot - load window"
     botWinC = tickI;
 }
 
-Number PlayKeyNow(): (playMode == PlayMode.Play ? 1 : 0) + (recording ? 2 : 0) + (playbackActive ? 4 : 0) + focusedTrack * 8
-    + (OptOn(Opt.PlayAll) ? 128 : 0) + (OptOn(Opt.PlayWhileRecording) ? 256 : 0) + (preRolling ? 512 : 0);
+Number PlayKeyNow(): (playMode == PlayMode.Play) + recording * 2 + playbackActive * 4 + focusedTrack * 8
+    + OptOn(Opt.PlayAll) * 128 + OptOn(Opt.PlayWhileRecording) * 256 + preRolling * 512;
 
 playervar Number playKey;
 playervar Team teamWas!; // read only here, a condition can't read a ! variable after a team swap
@@ -389,7 +382,7 @@ if (EntityExists(botOwner))
         if ((botDriven && botOwner.recording) != botLive)
         {
             botLive = !botLive;
-            SetDamageHealingReceived(botLive ? 100 : 0);
+            SetDamageHealingReceived(botLive * 100);
             botSyncHealth = true;
         }
 
@@ -417,12 +410,13 @@ if (EntityExists(botOwner))
             // normal damage while recording
             tickJ = readLook.Z > 0 ? readLook.Z : MaxHealth(); // recorded health
 
-            if ((!botLive || botSyncHealth) && Health() != tickJ)
+            if ((!botLive || botSyncHealth) && IsAlive() && Health() != tickJ)
                 SetPlayerHealth(player, tickJ);
 
-            botSyncHealth = false;
+            if (botSyncHealth)
+                botSyncHealth = false;
 
-            tickJ = botDriven || HasBit(readPos.Y, Bit.Ground) ? 100 : 0; // gravity
+            tickJ = (botDriven || HasBit(readPos.Y, Bit.Ground)) * 100; // gravity
 
             if (tickJ != botGravity)
             {
@@ -463,7 +457,7 @@ if (EntityExists(botOwner))
 
             botFrame = botF;
         }
-        else if (botResetDue && !botDriven && !tickK)
+        else if (botResetDue && !tickK) // botResetDue is only set while not driven
         {
             ResetHeroConsumables();
             botResetDue = false;
@@ -475,13 +469,15 @@ if (EntityExists(botOwner))
             botFacingFrame = botFrame;
         }
 
+        if (botMoving && (IsDead() || (!IsDummyBot() && botSampleDead)))
+            StopBotMotion();
+
         if (!IsDummyBot() && IsDead())
         {
             if (botDiedAt == -1)
             {
                 botDiedAt = botF;
                 DisableRespawning();
-                StopBotMotion();
             }
 
             if (botSampleDead)
@@ -506,19 +502,14 @@ if (EntityExists(botOwner))
         // life, bots only. the human isnt killed or respawned by the recording
         botDead = IsDummyBot() && IsDead();
 
-        if (botDead)
+        // normal death during playback
+        if (botDead && botDriven && !botRecKill && !botDiedInPlay)
         {
-            StopBotMotion();
+            botDiedInPlay = true;
 
-            // natural death during playback
-            if (botDriven && !botRecKill && !botDiedInPlay)
-            {
-                botDiedInPlay = true;
-
-                // kept dead only while recording
-                if (!botOwner.recording || !OptOn(Opt.KeepBotsDead, botOwner))
-                    EnableRespawning();
-            }
+            // kept dead only while recording
+            if (!botOwner.recording || !OptOn(Opt.KeepBotsDead, botOwner))
+                EnableRespawning();
         }
 
         if (IsDummyBot() && botSampleDead)
@@ -544,7 +535,10 @@ if (EntityExists(botOwner))
         else if (botDead ? botRecKill || !botDriven : botDiedInPlay)
         {
             if (botDead)
+            {
                 Respawn();
+                Teleport(player, BotPos());
+            }
 
             botRecKill = false;
             botDiedInPlay = false;
@@ -636,23 +630,18 @@ if (EntityExists(botOwner))
                 if (!botLive && Health() != tickJ)
                     SetPlayerHealth(player, tickJ);
 
-                // some abilities stop on bots (not on humans), press them again at most every RETAP_FRAMES
-                if (botBtn % Bit.UsingUlt >= Bit.UsingAb1 && Abs(botF - botRetapFrame) > RETAP_FRAMES) // ability 1 or 2 in use
+                // some abilities stop on bots (not on humans), press them again as soon as the recording uses them
+                if (HasBit(botBtn, Bit.UsingAb1) && !IsUsingAbility1())
                 {
-                    if (HasBit(botBtn, Bit.UsingAb1) && !IsUsingAbility1())
-                    {
-                        StopHoldingButton(player, Button.Ability1);
-                        PressButton(player, Button.Ability1);
-                        botButtons -= HasBit(botButtons, Bit.Ability1) ? Bit.Ability1 : 0; // held again on the next frame
-                        botRetapFrame = botF;
-                    }
-                    else if (HasBit(botBtn, Bit.UsingAb2) && !IsUsingAbility2())
-                    {
-                        StopHoldingButton(player, Button.Ability2);
-                        PressButton(player, Button.Ability2);
-                        botButtons -= HasBit(botButtons, Bit.Ability2) ? Bit.Ability2 : 0;
-                        botRetapFrame = botF;
-                    }
+                    StopHoldingButton(player, Button.Ability1);
+                    PressButton(player, Button.Ability1);
+                    botButtons -= HasBit(botButtons, Bit.Ability1) * Bit.Ability1; // held again on the next frame
+                }
+                else if (HasBit(botBtn, Bit.UsingAb2) && !IsUsingAbility2())
+                {
+                    StopHoldingButton(player, Button.Ability2);
+                    PressButton(player, Button.Ability2);
+                    botButtons -= HasBit(botButtons, Bit.Ability2) * Bit.Ability2;
                 }
 
                 MinWait();
