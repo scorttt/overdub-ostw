@@ -61,7 +61,7 @@ Number MaxAbs(Vector v): Max(Abs(v.X), Max(Abs(v.Y), Abs(v.Z)));
 Vector DecodePos(Vector a): a / 4096 - Vector(WORLD_HALF, WORLD_HALF, WORLD_HALF);
 Vector DecodeLook(Number prevYaw, Number yaw, Number pitch): Vector(prevYaw + Wrap(yaw / encMax * 360 - 180 - prevYaw), pitch / encMax * 180 - 90, 0);
 
-playervar Boolean tracksBusy!; // an export or import is running, the timeline and recording stay closed
+playervar Boolean tracksBusy; // an export or import is running, the timeline and recording stay closed
 playervar Number expProgress;
 playervar String ioStatus;      // what the running export or import is doing, shown under its progress
 playervar Number expHud!;       // the export's HUD text. not a local, a local is reset when a restarted export begins

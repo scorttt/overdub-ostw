@@ -1,10 +1,10 @@
 import "../main.del";
 
 playervar Boolean firstPerson;
-playervar Boolean firstPersonLeft!; // detached during playback
+playervar Boolean firstPersonLeft; // detached during playback
 playervar Vector firstPersonReturnPos!;
 playervar Vector firstPersonReturnFacing!;
-playervar Boolean firstPersonReturn!;   // detached, "bot playback" puts the human back at firstPersonReturnPos and clears it
+playervar Boolean firstPersonReturn;   // detached, "bot playback" puts the human back at firstPersonReturnPos and clears it
 
 rule: "firstPerson attach"
 Event.OngoingPlayer
@@ -108,7 +108,7 @@ if (botTrack != focusedTrack)
 Boolean FirstPersonKeyHeld(): (IsJumpHeld() && !HasBit(botButtons, Bit.Jump)) || (IsCrouchHeld() && !HasBit(botButtons, Bit.Crouch));
 
 // Jump / Crouch only detach once released after attaching or closing the timeline, Space that starts playback is often still held
-playervar Boolean firstPersonKeysUp!;
+playervar Boolean firstPersonKeysUp;
 rule: "firstPerson keys released"
 Event.OngoingPlayer
 if (firstPerson)
@@ -162,8 +162,8 @@ Number ORBIT_ZOOM:   0.2;   // m per tick while held
 Number ORBIT_HEIGHT: 1.5;
 Number ORBIT_BLEND:  50;
 
-playervar Boolean orbiting!;
-playervar Boolean orbitCam!;    // camera running
+playervar Boolean orbiting;
+playervar Boolean orbitCam;    // camera running
 playervar Number orbitDist;     // plain, zooming writes it every tick
 playervar Vector orbitPos;
 playervar Vector orbitUi;       // camera minus human eye, moves the timeline text to the camera, timeline text has a bit of parallax as a compromise

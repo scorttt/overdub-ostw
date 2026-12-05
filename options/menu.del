@@ -18,8 +18,8 @@ playervar Number optDrag;
 playervar Number optDragValue;
 playervar Number[] optY;       // row height of each item (from LayoutOptions)
 playervar Number[] optVisID;
-playervar Number[] optColRows;
-playervar Number[] optTexts;
+playervar Number[] optColRows!;
+playervar Number[] optTexts!;
 playervar Number[] optBars!;
 
 Number OptRows(Number id): OPT_KIND[id] == OptKind.Slider ? OPT_SLIDER_ROWS : 1;

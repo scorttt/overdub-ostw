@@ -258,7 +258,7 @@ void CreateCursor() "tl - create cursor"
 }
 
 // the timeline, track menu and options page that were shown, the focused track and how many tracks have a marker, when the cursor was last made
-playervar Number cursorShown!;
+playervar Number cursorShown;
 Number CursorShownNow(): timelineOpen + 2 * trackMenuOpen + 4 * OptionsShown() + 8 * focusedTrack + 128 * TrackCount();
 
 // texts that appear later draw over the cursor, so it's remade then, a tick late so the focused track's marker is on top first
@@ -299,7 +299,7 @@ globalvar Color[] TRACK_COLORS! = [
 
 globalvar Number[][] markerTexts!; // each track's label and bracket ids, while it's in markerTracks
 globalvar Number[] markerTracks!;
-playervar Number markerTop!; // CursorShownNow() when the focused track's marker was last put on top
+playervar Number markerTop; // CursorShownNow() when the focused track's marker was last put on top
 
 // track labels and brackets exist while a track has frames and the timeline shows, the focused track's are remade on top with the cursor
 rule: "track markers"
@@ -375,7 +375,7 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
 playervar String[] trackTimes;
 playervar Number[] timeFrames; // plain, a slide changes it every tick
 playervar Number[] timeTexts!;
-playervar Number[] timeTracks!; // the tracks whose timestamps exist, while "track timestamps" runs
+playervar Number[] timeTracks; // the tracks whose timestamps exist, while "track timestamps" runs
 
 rule: "track times"
 Event.OngoingPlayer

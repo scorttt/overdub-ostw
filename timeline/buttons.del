@@ -379,7 +379,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
     }
 }
 
-playervar Boolean heroSwapping!;
+playervar Boolean heroSwapping;
 playervar Vector heroSwapPos!;
 playervar Vector heroSwapFacing!;
 rule: "restore pos after hero swap"

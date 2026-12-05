@@ -16,7 +16,7 @@ Number TrackEnd(Number t, Player p = local): TrackStart(t, p) + TrackFrames(t, p
 Number TrackCount(): trackFrames.Filter(f => f > 0).Length;
 
 // trim mode puts trimStart/trimEnd on the focused track's brackets, so playback stays between them, and restores them after
-playervar Boolean trimming!;
+playervar Boolean trimming;
 playervar Number trimStartWas!;
 playervar Number trimEndWas!;
 Number TRIM_MAX_LOAD: 125; // server load % the cut waits under between chunks, below the import's so a long cut doesnt stutter the server
@@ -88,6 +88,20 @@ void DeleteTrack(Number t!) playervar "track - delete track"
     }
 
     UpdateTimelineFrames(); // StopAll ended firstPerson's playback, "firstPerson detach" lets go once the timeline closes
+}
+
+void DeleteAllTracks() playervar "track - delete all"
+{
+    WaitUntil(!tracksBusy, 99999);
+
+    if (recording)
+        StopRecording();
+
+    if (trimming)
+        EndTrim();
+
+    for (tickJ = 0; tickJ < MAX_TRACKS; tickJ++) // DeleteTrack uses tickK
+        DeleteTrack(tickJ);
 }
 
 // the copied track (trackClipboard) into empty slot t, which is focused after. the copied track is in tickK and t in tickJ after the budget check

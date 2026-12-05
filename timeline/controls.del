@@ -15,7 +15,7 @@ playervar Number confirmId; // id clicked once and waiting for a second click, c
 // "cursor hover" runs every tick while the timeline is open, so its values are plain: ! values share one array that lags bots when it changes often
 playervar Number hoverX;
 playervar Number hoverY;
-playervar Number hoverHit;    // hovered id this tick
+playervar Number hoverHit!;    // hovered id this tick
 Number TRIM_EXTRA_W: 0.15; // the track button reads Delete Track N in trim mode
 
 

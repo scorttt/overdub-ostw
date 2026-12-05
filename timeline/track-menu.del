@@ -19,12 +19,12 @@ String HEX_WHITE: "FFFFFFFF";
 String HEX_RED:   "FF0000FF";
 String HEX_GRAY:  "808080FF";
 
-playervar Number[] trackMenuTexts;
+playervar Number[] trackMenuTexts!;
 playervar String[] trackLabels;
 playervar String[] trackActions;     // the Team, Copy, Hide and Delete buttons of each row, one text colored with <FG> tags
 playervar Boolean trackLabelsFresh;  // set false wherever a track's length, hero, hidden state, the focus or the copied track changes
-playervar Number trackLabelsHover!;  // hovered and confirmId the action strings were built for
-playervar Number trackLabelsConfirm!;
+playervar Number trackLabelsHover;  // hovered and confirmId the action strings were built for
+playervar Number trackLabelsConfirm;
 playervar Number trackClipboard!;    // the copied track + 1, an empty row's Paste button pastes it. 0 when nothing is copied
 
 // a hovered or confirmed id as the action strings show it, hovering anything else (but Delete All) doesnt rebuild them
@@ -196,10 +196,7 @@ void TrackMenuClick(in Number id)
         confirmId = Ctrl.None;
 
         if (id == HIT_DELETE_ALL)
-        {
-            for (tickJ = 0; tickJ < MAX_TRACKS; tickJ++) // DeleteTrack uses tickK
-                DeleteTrack(tickJ);
-        }
+            async! DeleteAllTracks();
         else
             async! DeleteTrack(id - HIT_DELETE);
     }

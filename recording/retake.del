@@ -19,15 +19,15 @@ playervar Vector punchDir!;
 playervar Vector punchAim!;
 playervar Number punchAimR!;
 playervar Number punchHealth!;
-playervar Boolean punchAir!; // the recording is in the air at that frame, the player floats there until the recording actually starts, then is let go at the recorded velocity
+playervar Boolean punchAir; // the recording is in the air at that frame, the player floats there until the recording actually starts, then is let go at the recorded velocity
 playervar Vector punchRing; // the ring, on walkable ground. under a mid-air spot, or the nearest walkable ground when nothing below can be reached
 playervar Boolean punchHeld; // floating at a mid-air retake's spot without gravity, free to move away. kept while the timeline is open
 playervar Boolean punchLiftReady!; // the ring lifts the player only after they stood outside it, so landing in it doesnt lift them again
 playervar Vector punchVel!;
 playervar Boolean punchLocked!;
-playervar Boolean punchGuides!; // "record countdown" waits for a retake's lineup, "retake guides" shows it and "retake float" lifts the player
-playervar Boolean canRetake!; // "cursor hover" keeps canRetake for the Record button, "record countdown" checks again when the timeline is closed
-playervar Number punchTpFrame!; // the track sample "retake teleport" last put the player at (moves with a slide), -1 when the retake button arms one
+playervar Boolean punchGuides; // "record countdown" waits for a retake's lineup, "retake guides" shows it and "retake float" lifts the player
+playervar Boolean canRetake; // "cursor hover" keeps canRetake for the Record button, "record countdown" checks again when the timeline is closed
+playervar Number punchTpFrame; // the track sample "retake teleport" last put the player at (moves with a slide), -1 when the retake button arms one
 
 Number TakeStart(Player p = player): p.punchFrame == WHOLE_TAKE ? p.recStart : p.punchFrame;
 Boolean ArmedRetake(Player p = player): p.canRetake && p.punchFrame != WHOLE_TAKE; // the armed take is a retake, only used while recordArmed

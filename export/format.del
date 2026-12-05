@@ -99,8 +99,8 @@ void InitCharTable()
     encMax = encMax * encMax - 1;
 }
 
-playervar String expLine;
-playervar String expPending;
+playervar String expLine!;
+playervar String expPending!;
 playervar Number expStrings!;
 playervar Number expStamp!;
 playervar Number expChars!;     // chars written so far, where the next channel starts

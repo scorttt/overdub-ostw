@@ -23,7 +23,7 @@ Number EXPORT_STEP_Y:       0.36;
 Number EXPORT_STEP_SPACING: 0.09;
 
 playervar Number confirmItem;
-playervar Number[] confirmTexts;
+playervar Number[] confirmTexts!;
 
 rule: "options confirm"
 Event.OngoingPlayer

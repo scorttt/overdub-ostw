@@ -8,7 +8,7 @@ enum Side
 
 playervar Player[] trackBot;    // on the owner, bot of each track
 playervar Number[] trackTeam;   // on the owner, Side of each track's bot
-playervar Boolean[] trackHidden; // on the owner, a hidden track has no bot
+playervar Boolean[] trackHidden!; // on the owner, a hidden track has no bot
 
 playervar Player botOwner;      // player whose track a bot plays
 playervar Number botTrack;
@@ -19,11 +19,11 @@ playervar Number botButtons;    // bot held buttons in Sample.Ctrl.Y's bit order
 playervar Number botBtn;
 playervar Vector botThrottle;
 playervar Vector botForcePos;
-playervar Boolean botDriven;    // bot playing inputs (true)? otherwise it must be frozen (false)
+playervar Boolean botDriven!;    // bot playing inputs (true)? otherwise it must be frozen (false)
 playervar Boolean botMoving!;   // throttle and forced position are active
-playervar Boolean botLive;      // bot can take damage and die
-playervar Number botGravity;
-playervar Boolean botSampleDead; // recording is dead at the bot's current frame
+playervar Boolean botLive!;      // bot can take damage and die
+playervar Number botGravity!;
+playervar Boolean botSampleDead!; // recording is dead at the bot's current frame
 playervar Boolean botDiedInPlay!; // bot died naturally during playback (another track, kill volume)
 playervar Boolean botRecKill!;    // bot is dead because the recording is dead
 playervar Boolean botSyncHealth!; // set health from the recording on the next applied frame
@@ -45,10 +45,10 @@ playervar Boolean botNamed!;    // bots only, forced to the track's name
 
 // playback reads a window of the track: the bot's chunk and the start of the next, a whole 2 minute copy per bot is too much at spawn
 playervar Sample[] botChunkA;      // chunk botWinC of the track
-playervar Vector[] botNextPos;     // the first CORRECT_LEAD positions of chunk botWinC + 1
-playervar Vector[] botNextLook;
-playervar Number[] botNextBtn;     // the first BUTTON_LEAD + TAP_CATCHUP Ctrl.Y
-playervar Number botWinC;         // chunk in botChunkA, -2 before the first load
+playervar Vector[] botNextPos!;     // the first CORRECT_LEAD positions of chunk botWinC + 1
+playervar Vector[] botNextLook!;
+playervar Number[] botNextBtn!;     // the first BUTTON_LEAD + TAP_CATCHUP Ctrl.Y
+playervar Number botWinC!;         // chunk in botChunkA, -2 before the first load
 
 // StartForcingPlayerPosition() and StartFacing() show ~6-7 ticks late, both are read this far ahead
 globalvar Number CORRECT_LEAD; // not extended var to save elements
@@ -239,11 +239,24 @@ void LoadBotWindow() playervar "bot - load window"
 Number PlayKeyNow(): (playMode == PlayMode.Play ? 1 : 0) + (recording ? 2 : 0) + (playbackActive ? 4 : 0) + focusedTrack * 8
     + (OptOn(Opt.PlayAll) ? 128 : 0) + (OptOn(Opt.PlayWhileRecording) ? 256 : 0) + (preRolling ? 512 : 0);
 
-playervar Number playKey!;
+playervar Number playKey;
+playervar Team teamWas!; // read only here, a condition can't read a ! variable after a team swap
 rule: "playback key"
 Event.OngoingPlayer
 if (!IsDummyBot())
 {
+    // the bots and recordings belong to the owner's side, so a team change deletes every track
+    if (TeamOf() != teamWas)
+    {
+        if (TrackCount() > 0)
+        {
+            async! DeleteAllTracks();
+            SmallMessage(player, "Team changed, all tracks deleted");
+        }
+
+        teamWas = TeamOf();
+    }
+
     tickI = PlayKeyNow();
 
     if (playKey != tickI)

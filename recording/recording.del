@@ -162,7 +162,7 @@ if (botOwner != player) // "bot playback" respawns the human playing FirstPerson
 
 Number RecHealth(): Min(opts[Opt.RecHealthValue], MaxHealth());
 
-playervar Number recHealthMax!;
+playervar Number recHealthMax;
 rule: "recording health follows hero"
 Event.OngoingPlayer
 if (!IsDummyBot())
