@@ -9,7 +9,7 @@ enum Chan
     Header
 }
 
-// export formats the import reads. Packed2 is the one Overdub writes, the layouts are in export.del
+// export formats. Overdub writes and imports Packed2 (layouts in export.del), the export converter reads the older ones
 enum ExportFormat
 {
     Old,        // 1.0.3 and older: curve keys are a gap char (+2048 when absolute) and their values

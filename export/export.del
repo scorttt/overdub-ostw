@@ -35,7 +35,7 @@ import "../main.del";
 //     when only the buttons did, else gap (1), buttons (2, +HEALTH_FLAG when health follows), [health * 1024 (2)],
 //     throttle x z (1) (ExportTracks)
 //   every channel has a key on frame 0 and on the last frame. gaps stay under 1024 in the curves, under 2048 in the steps
-// this is ExportFormat.Packed2, the import also reads the older formats
+// this is ExportFormat.Packed2, the only format the import reads
 // then a directory: facing and steps start (2 chars each) of every track, so the import reads the 3 channels at once
 // positions cover the fixed world range -2048 to 2048 in 1/4096 m steps (0.24 mm), maps fit well inside it
 
@@ -72,8 +72,7 @@ playervar Number expN!;
 playervar Number expCh!;        // Chan.Pos or Chan.Look
 playervar Number expKf!;        // frame of the last key, -1 before the first
 playervar Vector expKv;         // plain, the most used export value
-playervar Vector expV!;         // value read by ExpRead
-playervar Vector expT!;         // and its tolerance per axis
+playervar Vector expV!;         // value read by ExpRead, its tolerance per axis goes in readCtrl
 playervar Vector expQ!;         // delta step per axis of the channel
 playervar Vector expLo!;        // slopes (per frame, per axis) a key on the current frame may take so every frame since
 playervar Vector expHi!;        // the last key stays within tolerance. the curve is cut when they cross
@@ -98,14 +97,14 @@ void ExpTick() playervar "export - tick"
 Vector ExpInSteps(Vector d): Vector(d.X / expQ.X, d.Y / expQ.Y, d.Z / expQ.Z);
 Vector ExpFromSteps(Vector st): Vector(st.X * expQ.X, st.Y * expQ.Y, st.Z * expQ.Z);
 
-// frame s of channel expCh into expV and its tolerance into expT, yaw unwrapped around the last key. tickK is its distance in steps
+// frame s of channel expCh into expV and its tolerance into readCtrl, yaw unwrapped around the last key. tickK is its distance in steps
 // position is tight on frames on the ground, on a slope a horizontal error is also a height error
 void ExpRead(Number s!) playervar "export - read"
 {
     tickI = Floor(s / CHUNK_SIZE);
     tickJ = s % CHUNK_SIZE;
     expV = expCh == Chan.Pos ? recTake[tickI][tickJ].Pos : Vector(expKv.X + Wrap(recTake[tickI][tickJ].Look.X - expKv.X), recTake[tickI][tickJ].Look.Y, 0);
-    expT = expCh == Chan.Look
+    readCtrl = expCh == Chan.Look
         ? Vector(ANG_TOL, ANG_TOL, 0)
         : HasBit(recTake[tickI][tickJ].Ctrl.Y, Bit.Ground)
             ? Vector(GROUND_TOL_XZ, GROUND_TOL, GROUND_TOL_XZ)
@@ -176,8 +175,8 @@ void ExpCurve(Number | Chan c!) playervar "export - curve"
         ExpRead(s);
         // the gap since the last key, and the narrowed slopes in readPos and readLook
         tickJ = s - expKf;
-        readPos = (expV - expT - expKv) / tickJ;
-        readLook = (expV + expT - expKv) / tickJ;
+        readPos = (expV - readCtrl - expKv) / tickJ;
+        readLook = (expV + readCtrl - expKv) / tickJ;
         readPos = Vector(Max(expLo.X, readPos.X), Max(expLo.Y, readPos.Y), Max(expLo.Z, readPos.Z));
         readLook = Vector(Min(expHi.X, readLook.X), Min(expHi.Y, readLook.Y), Min(expHi.Z, readLook.Z));
 
@@ -197,8 +196,8 @@ void ExpCurve(Number | Chan c!) playervar "export - curve"
             }
             else
             {
-                expLo = expV - expT - expKv;
-                expHi = expV + expT - expKv;
+                expLo = expV - readCtrl - expKv;
+                expHi = expV + readCtrl - expKv;
             }
         }
         else
