@@ -56,7 +56,7 @@ if (!trackLabelsFresh || ActionHit(hovered) != trackLabelsHover || ActionHit(con
 
         tickK = tickJ;
         FrameText();
-        trackLabels[MAX_TRACKS] = <"Budget: <0> / 10:00.00 (all tracks)", frameText>; // MAX_TOTAL_SAMPLES
+        trackLabels[MAX_TRACKS] = <"Budget: <0> / <1> (all tracks)", frameText, BUDGET_TEXT>;
     }
 
     trackLabelsHover = ActionHit(hovered);

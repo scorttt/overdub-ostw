@@ -58,7 +58,7 @@ if (timelineOpen)
     ctrlEnabled = CtrlEnabledNow(tickK).Map((on, i) => on && (!recording || i == Ctrl.Record) && (!trimming || TrimAllows(i)));
 
     // a playhead past the track's end retakes from its last frame
-    tickJ = RetakeKeepsFrames() && RetakeInTrim() && RetakeHeroMatches();
+    tickJ = RetakeKeepsFrames() && RetakeInTrim() && RetakeHeroMatches() && RetakeInLimit();
 
     if (canRetake != tickJ)
         canRetake = tickJ;

@@ -2,8 +2,13 @@ import "../main.del";
 
 // each track is stored in its own variable (trackChunks0 to 11), a list of chunks in CHUNK_SIZE samples
 
-Number MAX_TRACK_SAMPLES: 7500;  // 2 minutes, 60 chunks
-Number MAX_TOTAL_SAMPLES: 37500; // 10 minute budget for all tracks. stored data makes a short load spike every few seconds relative to its size, need to have generous headroom for bots to play
+// the settings can only lower them: stored data makes a short load spike every few seconds relative to its size, and a full export leaves little room under the element cap
+Number TRACK_MINUTES_MAX: 2;
+Number TOTAL_MINUTES_MAX: 10;
+// workshop settings, set in "Initial Global"
+globalvar Number MAX_TRACK_SAMPLES!;
+globalvar Number MAX_TOTAL_SAMPLES!; // budget for all tracks
+globalvar String BUDGET_TEXT!;       // MAX_TOTAL_SAMPLES as a time
 
 Number CHUNK_SIZE:        125;   // final array that the mid array feeds, then waits to be placed into its own chunk var, must be a multiple of MID_SIZE
 Number MID_SIZE:          25;    // second array that buffer feeds, must be a multiple of BUFFER_SIZE

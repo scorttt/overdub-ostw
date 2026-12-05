@@ -232,7 +232,7 @@ if (!timelineOpen)
     if (recOthers >= MAX_TOTAL_SAMPLES)
     {
         recordArmed = false;
-        SmallMessage(player, "Recording limit reached! 10 minute budget for all tracks, delete a track first");
+        SmallMessage(player, <"Recording limit reached! <0> budget for all tracks, delete a track first", BUDGET_TEXT>);
         return;
     }
 
@@ -472,7 +472,7 @@ if (recording)
             if (recFrames >= MAX_TRACK_SAMPLES)
                 SmallMessage(player, "Track full, recording stopped");
             else if (recOthers + recFrames >= MAX_TOTAL_SAMPLES)
-                SmallMessage(player, "Recording limit reached: 10 minutes across all tracks, recording stopped");
+                SmallMessage(player, <"Recording limit reached: <0> across all tracks, recording stopped", BUDGET_TEXT>);
 
         }
     }

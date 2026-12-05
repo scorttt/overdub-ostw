@@ -45,19 +45,23 @@ playervar Boolean botNamed!;    // bots only, forced to the track's name
 
 // playback reads a window of the track: the bot's chunk and the start of the next, a whole 2 minute copy per bot is too much at spawn
 playervar Sample[] botChunkA;      // chunk botWinC of the track
-playervar Vector[] botNextPos;     // the first correctLead positions of chunk botWinC + 1
+playervar Vector[] botNextPos;     // the first CORRECT_LEAD positions of chunk botWinC + 1
 playervar Vector[] botNextLook;
-playervar Number[] botNextBtn;     // the first CORRECT_LEAD + 1 Ctrl.Y
+playervar Number[] botNextBtn;     // the first BUTTON_LEAD + TAP_CATCHUP Ctrl.Y
 playervar Number botWinC;         // chunk in botChunkA, -2 before the first load
 
 // StartForcingPlayerPosition() and StartFacing() show ~6-7 ticks late, both are read this far ahead
-Number CORRECT_LEAD: 7;
+globalvar Number CORRECT_LEAD; // not extended var to save elements
 
-// held buttons and abilities in use, which a dummy bot reads CORRECT_LEAD - 1 ahead
+// frames a dummy bot reads and presses its held buttons ahead. at most CORRECT_LEAD, the lead-ins are that long
+globalvar Number BUTTON_LEAD!;
+Number BotBtnS(Number f): Min(f - botStart + BUTTON_LEAD, botFrames - 1); // f from BotClockFrame, the sample a dummy bot's buttons are read from
 Number BotLedBits(Number b): b % Bit.Ground;
 
-// frames the throttle reads ahead, it lags less than the position
-Number THROTTLE_LEAD: 3;
+// frames the throttle reads ahead, it lags less than the position. at most CORRECT_LEAD
+Number THROTTLE_LEAD: Min(WorkshopSettingInteger("B. Bot Timing", "Bot Throttle Lead (Frames, At Most The Position Lead)", 3, 0, 15, 2), CORRECT_LEAD);
+
+Number TAP_CATCHUP: 4; // most frames a playhead jump presses the skipped taps of, the rest of a longer jump is dropped
 
 Number RETAP_FRAMES: 10;
 Number FIRST_PERSON_DEATH_WAIT: 30; // amount of frames the dead human waits for the recording to die where they did
@@ -222,7 +226,7 @@ void LoadBotWindow() playervar "bot - load window"
     tickI = Floor(botS / CHUNK_SIZE) + 1;
     ReadChunkToA(botTrack);
     botNextPos = botChunkA.Slice(0, CORRECT_LEAD).Map(s => s.Pos);
-    botNextBtn = botChunkA.Slice(0, CORRECT_LEAD + 1).Map(s => s.Ctrl.Y); // + 1 for the lead frame after a skipped tick
+    botNextBtn = botChunkA.Slice(0, BUTTON_LEAD + TAP_CATCHUP).Map(s => s.Ctrl.Y); // + TAP_CATCHUP for the frames after skipped ticks
 
     if (IsDummyBot())
         botNextLook = botChunkA.Slice(0, CORRECT_LEAD).Map(s => s.Look);
@@ -424,7 +428,8 @@ if (EntityExists(botOwner))
             {
                 botMoving = true;
                 botThrottle = FlatVector(readPos);
-                tickI = BotLeadS(BotClockFrame());
+                tickK = BotClockFrame(); // motion starts, so tickK is free
+                tickI = BotLeadS(tickK);
                 botForcePos = BotLeadPos(tickI);
 
                 // a forced position started away from its target closes in with a tail
@@ -432,11 +437,11 @@ if (EntityExists(botOwner))
                 StartThrottleInDirection(player, botThrottle, Mag(botThrottle), Relative.ToPlayer, ThrottleBehavior.ReplaceExistingThrottle, ThrottleRev.DirectionAndMagnitude);
                 StartForcingPlayerPosition(player, botForcePos, true);
 
-                // a bot starting mid-playback skipped its first CORRECT_LEAD - 1 frames of buttons, press their taps now. never from before the trim start, a looping bot starts before it
+                // a bot starting mid-playback skipped its first BUTTON_LEAD frames of buttons, press their taps now. never from before the trim start, a looping bot starts before it
                 if (IsDummyBot())
                 {
                     StartFacing(player, botFacing, 100000, Relative.ToWorld, FacingRev.DirectionAndTurnRate);
-                    BotPressTaps(Max(botS, botOwner.trimStart - botStart - 1), tickI - 1);
+                    BotPressTaps(Max(botS, botOwner.trimStart - botStart - 1), BotBtnS(tickK));
                 }
             }
             else if (!botDriven && (IsDummyBot() || !botSampleDead))
@@ -552,9 +557,12 @@ if (EntityExists(botOwner))
 
             while (IsAlive() && botOwner.playKey == botKey && Max(botF, botStart) >= botS + botStart && botF < botStart + botFrames)
             {
-                // a tick skipped under load moves the playhead by 2: press the taps of the frame in between (a bot's lead frame in between)
-                if (botF - botStart - botS == 2)
-                    BotPressTaps(botS + (IsDummyBot() ? CORRECT_LEAD : 1), botS + (IsDummyBot() ? CORRECT_LEAD + 1 : 2));
+                // ticks skipped under load move the playhead by more than 1: press the taps of the frames in between (a bot's lead frames), up to TAP_CATCHUP frames
+                if (botF - botStart - botS >= 2)
+                {
+                    tickK = IsDummyBot() * BUTTON_LEAD;
+                    BotPressTaps(botS + tickK + 1, Min(Min(botF - botStart, botS + TAP_CATCHUP) + tickK, botFrames - 1));
+                }
 
                 botS = Max(botF - botStart, 0); // holds the first sample while leading into the track
 
@@ -576,7 +584,7 @@ if (EntityExists(botOwner))
                 // a bot acts from where it's forced to, ahead of what it shows, so its buttons (and in-use bits, for the retap below) are read ahead too, also while leading in
                 if (IsDummyBot())
                 {
-                    tickJ = tickI - 1; // -1 further than that before the track, nothing is there
+                    tickJ = BotBtnS(tickK); // below 0 before the track, nothing is there
                     tickJ = tickJ < 0 ? 0 : BotBtnAt(tickJ);
                     botBtn += BotLedBits(tickJ) - BotLedBits(botBtn);
                 }

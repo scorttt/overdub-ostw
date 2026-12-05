@@ -26,7 +26,7 @@ if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEE
     {
         slideTrimAtEnd = trimEnd >= timelineFrames;
         trimEndShown = trimEnd;
-        timelineFrames = Max(timelineFrames, Min(timelineFrames + trackFrames[slideTrack], MAX_TOTAL_SAMPLES));
+        timelineFrames = Max(timelineFrames, Min(timelineFrames + trackFrames[slideTrack], TOTAL_MINUTES_MAX * FRAMES_PER_MINUTE));
         tickK = TrackLabelFrame(slideTrack, player) / timelineFrames * TRACK_WIDTH - TRACK_HALF - hoverX; // how far the cursor moves
         facingX += tickK;
         hoverX += tickK;
@@ -110,7 +110,7 @@ if (IsDragging(player))
             if (tickK + tickJ > timelineFrames)
             {
                 timelineFrames = Min(timelineFrames * (1 + SLIDE_ZOOM_SPEED * (tickK + tickJ - timelineFrames) / timelineFrames * TRACK_WIDTH),
-                                    Max(timelineFrames, MAX_TOTAL_SAMPLES));
+                                    Max(timelineFrames, TOTAL_MINUTES_MAX * FRAMES_PER_MINUTE));
             }
             else if (tickK < 0)
             {

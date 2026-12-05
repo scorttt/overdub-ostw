@@ -233,7 +233,7 @@ if (IsAlive())
 
         if (impTotal > MAX_TOTAL_SAMPLES)
         {
-            SmallMessage(player, "Import stopped at the 10 minute limit, please don't merge imports");
+            SmallMessage(player, <"Import stopped at the <0> limit, please don't merge imports", BUDGET_TEXT>);
             break;
         }
 
