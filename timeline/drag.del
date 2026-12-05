@@ -125,7 +125,7 @@ if (IsDragging(player))
                             .Filter(f => Abs(FrameToFraction(f - tickK, player)) * TRACK_WIDTH < SNAP_DIST).Append(tickK).First;
             }
 
-            tickK = Clamp(Near(tickK), 0, Min(timelineView, timelineFrames) - tickJ); // the eased view trails a zoom out
+            tickK = Clamp(Near(tickK), 0, Floor(Min(timelineView, timelineFrames)) - tickJ); // the eased view trails a zoom out
 
             trackStart[tickI] = tickK;
 
