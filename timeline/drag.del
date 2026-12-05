@@ -10,7 +10,7 @@ Event.OngoingPlayer
 if (canUseKeybinds)
 if (!recording)
 if (TimelineHasFrames(player))
-if (IsPrimaryHeld())
+if (IsClickHeld())
 if (!IsDragging(player))
 if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEEKER_Y_MIN, SEEKER_Y_MAX)))
 {
@@ -32,7 +32,7 @@ if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEE
         hoverX += tickK;
     }
 
-    WaitUntil(!IsPrimaryHeld() || !timelineOpen, 99999);
+    WaitUntil(!IsClickHeld() || !timelineOpen, 99999);
 
     // fitted to the tracks again, a trim end that was at the end before the slide stays there
     if (dragTarget == Drag.Track)
@@ -51,7 +51,7 @@ if (handleTip != Drag.None || (Abs(hoverX) < TRACK_HALF && IsInRange(hoverY, SEE
 
 rule: "drag"
 Event.OngoingPlayer
-if (IsPrimaryHeld())
+if (IsClickHeld())
 if (IsDragging(player))
 {
     tickK = -1; // frame the drag snaps to

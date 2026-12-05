@@ -1,12 +1,14 @@
 import "../main.del";
 
+Boolean IsClickHeld(): IsPrimaryHeld() || IsSecondaryHeld(); // either fire button clicks the UI
+
 rule: "tl control keybinds"
 Event.OngoingPlayer
 if (canUseKeybinds)
 if (!IsDragging(player))
-if (IsPrimaryHeld() || IsJumpHeld() || IsUltimateHeld() || IsAbility2Held())
+if (IsClickHeld() || IsJumpHeld() || IsUltimateHeld() || IsAbility2Held())
 {
-    if (IsPrimaryHeld())
+    if (IsClickHeld())
     {
         Number hit = hovered;
 
@@ -17,7 +19,7 @@ if (IsPrimaryHeld() || IsJumpHeld() || IsUltimateHeld() || IsAbility2Held())
             optDrag = hit - HIT_OPT;
         }
 
-        WaitUntil(!IsPrimaryHeld() || !timelineOpen, 99999);
+        WaitUntil(!IsClickHeld() || !timelineOpen, 99999);
 
         if (optDrag != Item.None)
         {
