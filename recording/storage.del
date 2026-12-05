@@ -68,7 +68,7 @@ globalvar Sample[][] trackChunks8;
 globalvar Sample[][] trackChunks9;
 globalvar Sample[][] trackChunks10;
 globalvar Sample[][] trackChunks11;
-globalvar Sample[][] recTake;   // staging for whole tracks or a take's slots. used within a tick, except by ExportTracks since nothing can be recorded while exporting
+globalvar Sample[][] recTake;   // staging for whole tracks or a take's slots. used within a tick, except by ExportTracks and TrimTrack, which hold it while tracksBusy
 
 globalvar Sample[] recSlot0;
 globalvar Sample[] recSlot1;

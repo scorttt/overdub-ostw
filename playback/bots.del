@@ -534,6 +534,7 @@ if (EntityExists(botOwner))
         // respawn if the death happened outside of playback (e.g. kill volume)
         else if (botDead ? botRecKill || !botDriven : botDiedInPlay)
         {
+            // at the frame in the respawn's tick, the motion only starts a pass later and the bot would show at its own spawn meanwhile
             if (botDead)
             {
                 Respawn();

@@ -55,8 +55,8 @@ if (playMode == PlayMode.Rewind ? currFrame <= trimStart : currFrame >= trimEnd)
         tickI = SeamlessLoop() ? 0 : CORRECT_LEAD;
         currFrame = playMode == PlayMode.Rewind ? trimEnd : trimStart;
         playLoopShift = 0;
-        playClock = Time() - (trimStart - tickI) * delta; // "play" moves on from here
         playClockFrame = trimStart - tickI;
+        playClock = Time() - playClockFrame * delta; // "play" moves on from here
     }
     else
     {
@@ -167,8 +167,8 @@ if (playMode == PlayMode.Starting)
         if (!snapRestart)
             trackHold = TRACK_IDS.Map(t => currFrame);
 
-        playClock = Time() - (currFrame - CORRECT_LEAD) * delta; // the playhead waits CORRECT_LEAD ticks, see "play"
         playClockFrame = currFrame - CORRECT_LEAD;
+        playClock = Time() - playClockFrame * delta; // the playhead waits CORRECT_LEAD ticks, see "play"
         playLoopShift = 0;
         playMode = PlayMode.Play;
     }

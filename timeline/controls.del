@@ -71,7 +71,7 @@ if (timelineOpen)
             {
                 if (ctrlEnabled[tickI]
                     && (CTRL_Y[tickI] < LOWER_ROW_TEXT_Y) == (hoverY <= LOWER_ROW_Y_MAX)
-                    && Abs(hoverX - CTRL_X[tickI]) <= CTRL_HALF_W[tickI] + (trimming && tickI == Ctrl.Track ? TRIM_EXTRA_W : 0))
+                    && Abs(hoverX - CTRL_X[tickI]) <= CTRL_HALF_W[tickI] + (trimming && tickI == Ctrl.Track) * TRIM_EXTRA_W)
                 {
                     hoverHit = tickI;
                     break;

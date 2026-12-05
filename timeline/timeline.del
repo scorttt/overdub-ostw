@@ -550,7 +550,7 @@ if (Abs(ThrottleX()) <= 0.5)
 
 // a slide's zoom (and any other length change) eases. a recording grows the length every tick and sets the view with it
 playervar Number timelineView;
-playervar Number trimEndShown!;
+playervar Number trimEndShown;
 rule: "timeline zoom"
 Event.OngoingPlayer
 if (timelineOpen)

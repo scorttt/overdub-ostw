@@ -125,12 +125,14 @@ void ActivateConfirm(Number c!) playervar "opt - confirm input"
 {
     if (c == ConfirmBtn.Optional)
         opts[Opt.KickOnEnd] = !opts[Opt.KickOnEnd];
-    else if (c == ConfirmBtn.Okay && confirmItem == Item.Export)
+    else if (c == ConfirmBtn.Cancel)
+        confirmItem = Item.None;
+    else if (confirmItem == Item.Export)
     {
         confirmItem = Item.None;
         async! ExportTracks();
     }
-    else if (c == ConfirmBtn.Okay)
+    else
     {
         confirmItem = Item.None;
         CloseTimeline();
@@ -142,6 +144,4 @@ void ActivateConfirm(Number c!) playervar "opt - confirm input"
             RemovePlayer(player);
         }
     }
-    else if (c == ConfirmBtn.Cancel)
-        confirmItem = Item.None;
 }

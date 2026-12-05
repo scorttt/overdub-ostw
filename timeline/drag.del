@@ -71,6 +71,8 @@ if (IsDragging(player))
                     : TrackXToFrame(hoverX + (dragTarget == Drag.RHandle ? TRACK_HALF / timelineView : 0), player);
     }
 
+    tickJ = trimEnd - trimStart; // trim length, changes only when a trim handle moves
+
     switch (dragTarget)
     {
         case Drag.Seeker:
@@ -136,7 +138,7 @@ if (IsDragging(player))
 
     }
 
-    if (trimming && dragTarget != Drag.Seeker)
+    if (trimming && trimEnd - trimStart != tickJ)
         TrimSummary();
 
     MinWait();

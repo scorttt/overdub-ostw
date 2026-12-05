@@ -121,8 +121,11 @@ void PasteTrack(Number t!) playervar "track - paste"
 
     if (tickJ > MAX_TOTAL_SAMPLES)
     {
-        Number over! = tickJ - MAX_TOTAL_SAMPLES; // message is late, "track menu labels" reuses tickJ
-        SmallMessage(player, <"Not enough spare budget! Need at least <0> (<1> frames) spare to paste.", FormattedFrameToSec(over), over>);
+        Number over! = tickJ - MAX_TOTAL_SAMPLES; // message is late, "track menu labels" reuses tickJ, tickK and frameText
+        tickK = over;
+        FrameText();
+        String overText! = frameText;
+        SmallMessage(player, <"Not enough spare budget! Need at least <0> (<1> frames) spare to paste.", overText, over>);
         return;
     }
 

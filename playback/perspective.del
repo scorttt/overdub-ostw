@@ -169,7 +169,6 @@ playervar Vector orbitPos;
 playervar Vector orbitUi;       // camera minus human eye, moves the timeline text to the camera, timeline text has a bit of parallax as a compromise
 
 Player OrbitBot(): trackBot[focusedTrack];
-Vector OrbitSample(): BotPos(OrbitBot()) + Vector(0, ORBIT_HEIGHT, 0);
 Vector OrbitEye(): RayHit(orbitPos, orbitPos - Facing() * orbitDist, null, null) + Facing() * 0.2;
 
 rule: "orbit camera"
@@ -182,7 +181,7 @@ if (!heroSwapping)
 if (EntityExists(OrbitBot()))
 {
     // loops on the rules conditions
-    orbitPos = OrbitSample();
+    orbitPos = BotPos(OrbitBot()) + Vector(0, ORBIT_HEIGHT, 0);
 
     if (!orbitCam)
     {

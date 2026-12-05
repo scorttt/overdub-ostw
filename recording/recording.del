@@ -454,11 +454,11 @@ if (recording)
             Pos:  PosOf(),
             Look: Vector(HorizontalAngleFromDirection(Facing()), VerticalAngleFromDirection(Facing()), Health()),
             Ctrl: Vector(ThrottleX(),
-                    (IsPrimaryHeld() ? Bit.Primary : 0) + (IsSecondaryHeld() ? Bit.Secondary : 0) + (IsAbility1Held() ? Bit.Ability1 : 0)
-                    + (IsAbility2Held() ? Bit.Ability2 : 0) + (IsUltimateHeld() ? Bit.Ultimate : 0) + (IsInteractHeld() ? Bit.Interact : 0)
-                    + (IsJumpHeld() ? Bit.Jump : 0) + (IsCrouchHeld() ? Bit.Crouch : 0) + (IsMeleeHeld() ? Bit.Melee : 0) + (IsReloadHeld() ? Bit.Reload : 0)
-                    + (IsUsingAbility1() ? Bit.UsingAb1 : 0) + (IsUsingAbility2() ? Bit.UsingAb2 : 0) + (IsUsingUltimate() ? Bit.UsingUlt : 0)
-                    + (IsOnGround() ? Bit.Ground : 0) + (IsDead() ? Bit.Dead : 0),
+                    IsPrimaryHeld() * Bit.Primary + IsSecondaryHeld() * Bit.Secondary + IsAbility1Held() * Bit.Ability1
+                    + IsAbility2Held() * Bit.Ability2 + IsUltimateHeld() * Bit.Ultimate + IsInteractHeld() * Bit.Interact
+                    + IsJumpHeld() * Bit.Jump + IsCrouchHeld() * Bit.Crouch + IsMeleeHeld() * Bit.Melee + IsReloadHeld() * Bit.Reload
+                    + IsUsingAbility1() * Bit.UsingAb1 + IsUsingAbility2() * Bit.UsingAb2 + IsUsingUltimate() * Bit.UsingUlt
+                    + IsOnGround() * Bit.Ground + IsDead() * Bit.Dead,
                     ThrottleOf().Z)};
 
         recFrames++;
@@ -493,6 +493,13 @@ if (recording)
         return;
 
     if (OptOn(Opt.StopOnDeath) && IsDead())
+    {
+        StopRecording();
+        return;
+    }
+
+    // a track plays one hero, a swap in spawn would replay the new hero's inputs on the old one. echo duplicate isnt a swap
+    if (HeroOf() != trackHero[focusedTrack] && !IsDuplicating())
     {
         StopRecording();
         return;
