@@ -245,14 +245,10 @@ rule: "playback key"
 Event.OngoingPlayer
 if (!IsDummyBot())
 {
-    // the bots and recordings belong to the owner's side, so a team change deletes every track
     if (TeamOf() != teamWas)
     {
         if (TrackCount() > 0)
-        {
             async! DeleteAllTracks();
-            SmallMessage(player, "Team changed, all tracks deleted");
-        }
 
         teamWas = TeamOf();
     }
