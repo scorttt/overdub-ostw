@@ -139,7 +139,7 @@ if (IsAlive())
         CreateHudText(
             VisibleTo:      All(),
             Header:         IconString(Icon.Warning),
-            Text:           <"Import failed! One or more [IMPORT <0>] parts is missing and/or incorrect, paste the whole export again", importStamp>,
+            Text:           $"Import failed! One or more [IMPORT {importStamp}] parts is missing and/or incorrect, paste the whole export again",
             Location:       Location.Top,
             SortOrder:      99,
             HeaderColor:    Color.Red,
@@ -149,17 +149,14 @@ if (IsAlive())
         return;
     }
 
-    String loadedMap! = <"<0>", CurrentMap()>;
+    String loadedMap! = <"<0>", CurrentMap()>; // not interpolated string because regular OSTW compiles a lone value to the value itself, not a string
 
     if (importMap != loadedMap)
     {
         CreateHudText(
             VisibleTo:      All(),
             Header:         IconString(Icon.Warning),
-            Subheader:      <"Expected <0>, <1> is loaded<2>", importMap, loadedMap, 
-                                StringContains(importMap, loadedMap) || StringContains(loadedMap, importMap) 
-                                    ? " (Is this the same map variant?)" 
-                                    : "">,
+            Subheader:      $"Expected {importMap}, {loadedMap} is loaded{StringContains(importMap, loadedMap) || StringContains(loadedMap, importMap) ? " (Is this the same map variant?)" : ""}",
             Text:           "Warning: current map is not the same as the import's map!",
             Location:       Location.Top,
             SortOrder:      99,
@@ -209,7 +206,7 @@ if (IsAlive())
     CloseTimeline();
     CreateHudText(
         VisibleTo:      player,
-        Text:           <" \n\n\nImporting <0>%", local.impProgress>,
+        Text:           $" \n\n\nImporting {local.impProgress}%",
         Location:       Location.Top,
         SortOrder:      1,
         TextColor:      Color.White,
@@ -234,7 +231,7 @@ if (IsAlive())
         WaitUntil(ServerLoad() < IMPORT_MAX_LOAD, 10);
         ImpAt(Chan.Header, 3, 1);
         Number t! = impV[0];
-        // by its name (ExpEnd), else by its index: older exports, or a renamed hero
+        // by its name (ExpEnd), else by its index: older exports, or a renamed hero. <"<0>"> like loadedMap
         trackHero[t] = AllHeroes().Filter(h => <"<0>", h> == importData[importParts][k]).Append(AllHeroes()[impV[1]]).First;
         trackTeam[t] = impV[2];
 
@@ -243,13 +240,13 @@ if (IsAlive())
 
         if (impTotal > MAX_TOTAL_SAMPLES)
         {
-            SmallMessage(player, <"Import stopped at the <0> limit, please don't merge imports", BUDGET_TEXT>);
+            SmallMessage(player, $"Import stopped at the {BUDGET_TEXT} limit, please don't merge imports");
             break;
         }
 
         trackStart[t] = impV[0];
         trackFrames[t] = impV[1];
-        ioStatus = <"Track <0> <1>: decoding <2> frames", t + 1, trackHero[t], trackFrames[t]>;
+        ioStatus = $"Track {t + 1} {trackHero[t]}: decoding {trackFrames[t]} frames";
 
         ImpAt(Chan.Header, 1, 1);
         impCur[Chan.Header] += impV[0] * 2; // flags, skipped. the export writes none since they were removed
@@ -329,7 +326,7 @@ if (IsAlive())
         if (trackFrames[t] > 0)
         {
             impProgress = 100 - bots + spawned;
-            ioStatus = <"Spawning bot <0>/<1> <2><3>", spawned + 1, bots, trackHero[t], ServerLoad() < IMPORT_MAX_LOAD ? "" : " (waiting for server load)">;
+            ioStatus = $"Spawning bot {spawned + 1}/{bots} {trackHero[t]}{ServerLoad() < IMPORT_MAX_LOAD ? "" : " (waiting for server load)"}";
             SpawnIdleTrackBot(t);
             spawned++;
             Wait(0.25);

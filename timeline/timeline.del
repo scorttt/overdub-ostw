@@ -101,11 +101,8 @@ Any UiPos(Number x, Number | Ui id, Number yOffset = 0): RenderPosOf(x, local.ti
 Number FrameToSeconds(Number f): f * delta;
 
 Number FRAMES_PER_MINUTE: 3750;
-String FormattedFrameToSec(Number f): <"<0><1>",
-                                            f >= FRAMES_PER_MINUTE // minutes, and the seconds' leading 0
-                                                ? <"<0>:<1>", Floor(FrameToSeconds(f) / 60), FrameToSeconds(f) % 60 < 10 ? "0" : "">
-                                                : "",
-                                            FrameToSeconds(f) % 60 + 0.0001>; // seconds, the small offset keeps the game from hiding the decimals
+// minutes and the seconds' leading 0, then the seconds. the small offset keeps the game from hiding the decimals
+String FormattedFrameToSec(Number f): $"{f >= FRAMES_PER_MINUTE ? $"{Floor(FrameToSeconds(f) / 60)}:{FrameToSeconds(f) % 60 < 10 ? "0" : ""}" : ""}{FrameToSeconds(f) % 60 + 0.0001}";
 
 // FormattedFrameToSec(tickK) into frameText, so server-side labels share one copy of it
 playervar String frameText!;
@@ -165,7 +162,7 @@ rule: "create timeline text"
 {
     CreateInWorldText(
         VisibleTo:      TimelineVisible() ? local : null,
-        Header:         <"<0>", local.currFrame>,
+        Header:         $"{local.currFrame}",
         Position:       UiPos((CTRL_X[Ctrl.PrevFrame] + CTRL_X[Ctrl.NextFrame]) / 2, Ui.CurrFrame),
         Scale:          1,
         TextColor:      Color.White,
@@ -187,15 +184,13 @@ rule: "create timeline text"
     CreateInWorldText(
         VisibleTo:      TimelineVisible() || local.playbackActive || local.recording || local.recCount ? local : null,
         Header:         local.recCount
-                            ? <"Recording in <0>", local.recCount>
+                            ? $"Recording in {local.recCount}"
                             : local.recordArmed && !ArmedRetake(local)
                             ? "Close to begin"
                             : local.recordArmed || local.recording
-                                ? <"<0> <1>", local.recordArmed ? "Retake at" : "Recording:", [local.recordArmed 
-                                                                                                    ? RetakeStart(local) 
-                                                                                                    : local.currFrame].Map(f => FormattedFrameToSec(f)).First> // mapped so the frame isnt spelled out 4 times
+                                ? $"{local.recordArmed ? "Retake at" : "Recording:"} {[local.recordArmed ? RetakeStart(local) : local.currFrame].Map(f => FormattedFrameToSec(f)).First}" // mapped so the frame isnt spelled out 4 times
                                 : TimelineHasFrames(local)
-                                    ? <"<0> / <1>", FormattedFrameToSec(local.currFrame), FormattedFrameToSec(local.trimEnd)>
+                                    ? $"{FormattedFrameToSec(local.currFrame)} / {FormattedFrameToSec(local.trimEnd)}"
                                     : "Empty track",
         Position:       RenderPosOf(0, local.playbackActive || local.recording || local.recCount ? UI_TIME_ELAPSED_Y : local.timelineUiYPos[Ui.TimeElapsed]),
         Scale:          3,
@@ -223,7 +218,7 @@ rule: "create timeline text"
 
     CreateInWorldText(
         VisibleTo:      TimelineVisible() && local.playMode >= PlayMode.Rewind ? local : null,
-        Header:         <"x<0>", local.framesToSkip>,
+        Header:         $"x{local.framesToSkip}",
         Position:       UiPos(-2.0625, Ui.FrameMult),
         Scale:          0.75,
         TextColor:      Color.White,
@@ -319,7 +314,7 @@ if (TRACK_IDS.IsTrueForAny(t => (trackFrames[t] > 0 && (timelineOpen || closing)
             // a text scales up from its bottom, so the larger focused label moves down to stay level
             CreateInWorldText(
                 VisibleTo:      TimelineVisible() && local.trackFrames[Once(tickJ)] > 0 ? local : null,
-                Header:         <"T<0>", tickJ + 1>,
+                Header:         $"T{tickJ + 1}",
                 Position:       UiPos(FrameToTrackX(TrackLabelFrame(Once(tickJ))), Ui.TrackEnds, Once(tickJ == focusedTrack ? -0.012 : 0)),
                 Scale:          tickJ == focusedTrack ? 1.4 : 1,
                 TextColor:      local.focusedTrack == Once(tickJ)
@@ -441,8 +436,7 @@ void TrimSummary() playervar "trim - summary"
 {
     tickK = trimEnd - trimStart;
     FrameText();
-    trimSummary = <"Track trimming is permanent, and can't be undone\n\n<0>",
-    TrimChanged() ? <"Final cut length: <0> (<1> frames)\nClick and confirm with \"Apply Trim\"\n\n", frameText, tickK> : "">;
+    trimSummary = $"Track trimming is permanent, and can't be undone\n\n{TrimChanged() ? $"Final cut length: {frameText} ({tickK} frames)\nClick and confirm with \"Apply Trim\"\n\n" : ""}";
 }
 
 rule: "trim warning"

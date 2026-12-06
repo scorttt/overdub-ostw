@@ -150,7 +150,7 @@ void PunchCheck()
     else if (!RetakeInTrim())
     {
         recordArmed = false;
-        SmallMessage(player, <"Track <0> ends before the trim start, move it or replace the whole track", focusedTrack + 1>);
+        SmallMessage(player, $"Track {focusedTrack + 1} ends before the trim start, move it or replace the whole track");
     }
     else if (!RetakeInLimit())
     {
@@ -172,7 +172,7 @@ void PunchBegin()
         {
             tickK = punchFrame;
             FrameText();
-            SmallMessage(player, <"Retaking from the end of track <0> (<1>)", focusedTrack + 1, frameText>);
+            SmallMessage(player, $"Retaking from the end of track {focusedTrack + 1} ({frameText})");
         }
     }
 

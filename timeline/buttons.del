@@ -126,28 +126,28 @@ rule: "create button texts"
     CreateInWorldText(
         VisibleTo:      local.timelineOpen && local.tipCtrl != Ctrl.None ? local : null,
         Header:         local.tipCtrl == Ctrl.None ? "" :
-                        [<"Play [<0>]", BindString(Button.Jump)>,                                                    // Play
-                         <"Pause [<0>]", BindString(Button.Jump)>,                                                   // Pause
-                         <"Stop Playback [Crouch + <0>]", BindString(Button.Jump)>,                                  // Stop
-                         <"Rewind [<0> + <1>]", BindString(Button.Ability1), BindString(Button.Ultimate)>,           // Rewind
-                         <"Fast Forward [<0> + <1>]", BindString(Button.Ability1), BindString(Button.Ability2)>,     // Forward
-                         <"Previous Frame [<0>]", BindString(Button.Ultimate)>,                                      // PrevFrame
-                         <"Next Frame [<0>]", BindString(Button.Ability2)>,                                          // NextFrame
+                        [$"Play [{BindString(Button.Jump)}]",                                                    // Play
+                         $"Pause [{BindString(Button.Jump)}]",                                                   // Pause
+                         $"Stop Playback [Crouch + {BindString(Button.Jump)}]",                                  // Stop
+                         $"Rewind [{BindString(Button.Ability1)} + {BindString(Button.Ultimate)}]",           // Rewind
+                         $"Fast Forward [{BindString(Button.Ability1)} + {BindString(Button.Ability2)}]",     // Forward
+                         $"Previous Frame [{BindString(Button.Ultimate)}]",                                      // PrevFrame
+                         $"Next Frame [{BindString(Button.Ability2)}]",                                          // NextFrame
                          "",                                                                                         // Options
                          !IsHovered(Ctrl.Record)                                                                     // Record
                              ? "Recording"
                              : local.recording
-                                 ? <"Stop Recording [Hold <0> then <1> x2]", BindString(Button.Reload), BindString(Button.Interact)>
+                                 ? $"Stop Recording [Hold {BindString(Button.Reload)} then {BindString(Button.Interact)} x2]"
                                  : local.recordArmed
                                      ? ArmedRetake(local) ? "Cancel Retake, click again to replace track" : "Cancel Recording"
                                      : local.canRetake
                                          ? local.currFrame < local.recStart + local.recFrames ? "Retake from playhead" : "Retake from end of track"
-                                         : <"<0> [Hold <1> then <2> x2]", HasRecording(local) ? "Replace Track" : "Start Recording", BindString(Button.Reload), BindString(Button.Interact)>,
+                                         : $"{HasRecording(local) ? "Replace Track" : "Start Recording"} [Hold {BindString(Button.Reload)} then {BindString(Button.Interact)} x2]",
                          "",                                                                                         // Track
                          !local.trimming ? "Trim Track" : "Cancel Trim",                                             // Trim
                          "",                                                                                         // ChangeHero
                          "",                                                                                         // Team
-                         <"Loop: <0>", local.loopPlayback ? "On" : "Off">,                                           // Loop
+                         $"Loop: {local.loopPlayback ? "On" : "Off"}",                                           // Loop
                          "",                                                                                         // GoTo
                          "",                                                                                         // Objective
                          "",                                                                                         // PrevTrack
@@ -163,10 +163,10 @@ rule: "create button texts"
     CreateInWorldText(
         VisibleTo:      TimelineVisible() ? local : null,
         Header:         !local.trimming
-                            ? <"Track <0>", local.focusedTrack + 1>
+                            ? $"Track {local.focusedTrack + 1}"
                             : local.confirmId == Ctrl.Track
                                 ? "Confirm Delete?"
-                                : <"Delete Track <0>", local.focusedTrack + 1>,
+                                : $"Delete Track {local.focusedTrack + 1}",
         Position:       CtrlPos(Ctrl.Track),
         Scale:          1.5,
         TextColor:      local.trimming ? IsHovered(Ctrl.Track) ? RedPulse() : SolidRed() : ButtonColor(Ctrl.Track, false, TRACK_COLORS[local.focusedTrack]),
@@ -176,7 +176,7 @@ rule: "create button texts"
 
     CreateInWorldText(
         VisibleTo:      TimelineVisible() && !local.trimming ? local : null,
-        Header:         <"Team: <0>", local.trackTeam[local.focusedTrack] == Side.Enemy ? "Enemy" : "Ally">,
+        Header:         $"Team: {local.trackTeam[local.focusedTrack] == Side.Enemy ? "Enemy" : "Ally"}",
         Position:       CtrlPos(Ctrl.Team),
         Scale:          1.5,
         TextColor:      !IsHovered(Ctrl.Team)

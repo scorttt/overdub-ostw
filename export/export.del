@@ -234,7 +234,7 @@ void ExportTracks() playervar "export - export"
     CreateHudText(
         VisibleTo:      player,
         Text:           local.expProgress >= 0
-                            ? <" \n\n\nExporting <0>%", local.expProgress>
+                            ? $" \n\n\nExporting {local.expProgress}%"
                             : exportCount > 1
                                 ? " \n\n\nExported!\n1. Open Inspector\n2. Click \"copy to clipboard all log\"\n3. Delete all before last DELETE line\n4. Paste into lobby"
                                 : " \n\n\nExported!\n1. Open Inspector\n2. Click \"copy to clipboard all log\"\n3. Delete the first timestamp\n4. Paste rule(s) into lobby",
@@ -261,7 +261,7 @@ void ExportTracks() playervar "export - export"
     for (tickI = 0; tickI < ids.Length; tickI++)
     {
         frames += trackFrames[ids[tickI]];
-        heroes = tickI == 0 ? <"<0>", trackHero[ids[tickI]]> : <"<0>, <1>", heroes, trackHero[ids[tickI]]>;
+        heroes = tickI == 0 ? $"{trackHero[ids[tickI]]}" : $"{heroes}, {trackHero[ids[tickI]]}";
     }
 
     expDone = 0;
@@ -272,11 +272,10 @@ void ExportTracks() playervar "export - export"
     expStamp = Near(Time() * 10);
     tickK = timelineFrames;
     FrameText();
-    String title! = <"[IMPORT <0>] <1> track<2>, <3> long, <4> frames, <5>", expStamp, ids.Length, ids.Length == 1 ? "" : "s",
-        frameText, frames, CurrentMap()>;
+    String title! = $"[IMPORT {expStamp}] {ids.Length} track{ids.Length == 1 ? "" : "s"}, {frameText} long, {frames} frames, {CurrentMap()}";
 
     if (StringLength(title) + StringLength(heroes) + 3 <= 128)
-        title = <"<0> | <1>", title, heroes>;
+        title = $"{title} | {heroes}";
 
     expLine = "";
     expPending = "";
@@ -305,13 +304,13 @@ void ExportTracks() playervar "export - export"
         // the tracks samples, staged once (recording is blocked while exporting, nothing else uses recTake then)
         LoadTrackStage(t);
         expN = trackFrames[t];
-        ioStatus = <"Track <0> <1>: positions", t + 1, trackHero[t]>;
+        ioStatus = $"Track {t + 1} {trackHero[t]}: positions";
         ExpCurve(Chan.Pos);
         dir += expChars;
-        ioStatus = <"Track <0> <1>: aim", t + 1, trackHero[t]>;
+        ioStatus = $"Track {t + 1} {trackHero[t]}: aim";
         ExpCurve(Chan.Look);
         dir += expChars;
-        ioStatus = <"Track <0> <1>: buttons, movement and health", t + 1, trackHero[t]>;
+        ioStatus = $"Track {t + 1} {trackHero[t]}: buttons, movement and health";
 
         // buttons, throttle and health, a key whenever one changes, with the throttle levels 0 to 2 in tickI and tickJ
         // a track's first key has its health, so it's full: a first steps char of STEP_FULL or more marks a Packed2 export

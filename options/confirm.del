@@ -48,7 +48,7 @@ if (confirmItem != Item.None)
         VisibleTo:      player,
         Header:         isExport
                             ? "Workshop Inspector and Inspector Log File must both be enabled (Options > Gameplay > General)"
-                            : <"<0> For replays to appear, the game must have been started for at least 30s. Replays can also take up to 5 minutes to appear", IconString(Icon.Warning)>,
+                            : $"{IconString(Icon.Warning)} For replays to appear, the game must have been started for at least 30s. Replays can also take up to 5 minutes to appear",
         Position:       RenderPosOf(0, isExport ? 0.47 : 0.45),
         Scale:          1.2,
         TextColor:      Color.Yellow,
@@ -76,7 +76,7 @@ if (confirmItem != Item.None)
 
         CreateInWorldText(
             VisibleTo:      player,
-            Header:         <"<0> Inspector includes previous exports if the lobby hasn't restarted. Delete other export contents before pasting into a lobby", IconString(Icon.Warning)>,
+            Header:         $"{IconString(Icon.Warning)} Inspector includes previous exports if the lobby hasn't restarted. Delete other export contents before pasting into a lobby",
             Position:       RenderPosOf(0, EXPORT_STEP_Y - EXPORT_STEPS.Length * EXPORT_STEP_SPACING),
             Scale:          1,
             TextColor:      Color.Yellow,
@@ -89,7 +89,7 @@ if (confirmItem != Item.None)
     {
         CreateInWorldText(
             VisibleTo:      player,
-            Header:         <"<0> Also kick me from the lobby", CheckBox(OptOn(Opt.KickOnEnd, local))>,
+            Header:         $"{CheckBox(OptOn(Opt.KickOnEnd, local))} Also kick me from the lobby",
             Position:       RenderPosOf(CONFIRM_X[ConfirmBtn.Optional], CONFIRM_Y[ConfirmBtn.Optional]),
             Scale:          OPT_SCALE,
             TextColor:      IsHovered(HIT_CONFIRM + ConfirmBtn.Optional) ? OPT_HOVER_COLOR : OptOn(Opt.KickOnEnd, local) ? Color.Green : Color.White,
@@ -101,12 +101,10 @@ if (confirmItem != Item.None)
 
     CreateInWorldText(
         VisibleTo:      player,
-        Header:         <"<0>FG<1>><2><3><0>FG<4>>Cancel",
-                            txCharacter,
-                            IsHovered(HIT_CONFIRM + ConfirmBtn.Okay) ? HEX_HOVER : HEX_WHITE,
-                            Once(isExport ? "Export" : "Okay"),
-                            CONFIRM_GAP,
-                            IsHovered(HIT_CONFIRM + ConfirmBtn.Cancel) ? HEX_HOVER : HEX_WHITE>,
+        Header:         $"{
+                            txCharacter}FG{IsHovered(HIT_CONFIRM + ConfirmBtn.Okay) ? HEX_HOVER : HEX_WHITE}>{
+                            Once(isExport ? "Export" : "Okay")}{CONFIRM_GAP}{
+                            txCharacter}FG{IsHovered(HIT_CONFIRM + ConfirmBtn.Cancel) ? HEX_HOVER : HEX_WHITE}>Cancel",
         Position:       RenderPosOf((CONFIRM_X[ConfirmBtn.Okay] + CONFIRM_X[ConfirmBtn.Cancel]) / 2, CONFIRM_Y[ConfirmBtn.Okay]),
         Scale:          OPT_SCALE * 1.2,
         TextColor:      Color.White,

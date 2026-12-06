@@ -45,18 +45,13 @@ if (!trackLabelsFresh || ActionHit(hovered) != trackLabelsHover || ActionHit(con
         {
             tickK = trackFrames[tickI];
             FrameText();
-            trackLabels[tickI] = <"<0>Track <1>   <2>",
-                focusedTrack == tickI ? IconString(Icon.ArrowRight) + " " : "",
-                tickI + 1,
-                tickK > 0
-                    ? <"<0> <1> long, <2> frames", HeroIconString(trackHero[tickI]), frameText, tickK>
-                    : "Empty">;
+            trackLabels[tickI] = $"{focusedTrack == tickI ? IconString(Icon.ArrowRight) + " " : ""}Track {tickI + 1}   {tickK > 0 ? $"{HeroIconString(trackHero[tickI])} {frameText} long, {tickK} frames" : "Empty"}";
             tickJ += tickK;
         }
 
         tickK = tickJ;
         FrameText();
-        trackLabels[MAX_TRACKS] = <"Budget: <0> / <1> (all tracks)", frameText, BUDGET_TEXT>;
+        trackLabels[MAX_TRACKS] = $"Budget: {frameText} / {BUDGET_TEXT} (all tracks)";
     }
 
     trackLabelsHover = ActionHit(hovered);
@@ -64,21 +59,16 @@ if (!trackLabelsFresh || ActionHit(hovered) != trackLabelsHover || ActionHit(con
 
     for (tickI = 0; tickI < MAX_TRACKS; tickI++)
     {
-        trackActions[tickI] = <"<0>FG<8>><9><2><0>FG<1>><7><2><0>FG<3>><4><2><0>FG<5>><6>",
-            txCharacter,
-            trackFrames[tickI] == 0 && trackClipboard == 0
-                ? HEX_GRAY
-                : trackClipboard == tickI + 1 || hovered == HIT_COPY + tickI 
-                                                    ? HEX_HOVER 
-                                                    : HEX_WHITE,
-            "         ",
-            hovered == HIT_HIDE + tickI ? HEX_HOVER : HEX_WHITE,
-            trackHidden[tickI] ? "Show" : "Hide",
-            trackFrames[tickI] == 0 ? HEX_GRAY : confirmId == HIT_DELETE + tickI ? HEX_RED : hovered == HIT_DELETE + tickI ? HEX_HOVER : HEX_WHITE,
-            confirmId == HIT_DELETE + tickI ? "Delete?" : "Delete",
-            trackFrames[tickI] == 0 && trackClipboard > 0 ? "Paste" : "Copy",
-            hovered == HIT_TEAM + tickI ? HEX_HOVER : trackTeam[tickI] == Side.Enemy ? HEX_RED : HEX_WHITE,
-            trackTeam[tickI] == Side.Enemy ? "Enemy" : "Ally">;
+        // what the fuck
+        trackActions[tickI] = $"{
+            txCharacter}FG{hovered == HIT_TEAM + tickI ? HEX_HOVER : trackTeam[tickI] == Side.Enemy ? HEX_RED : HEX_WHITE}>{
+            trackTeam[tickI] == Side.Enemy ? "Enemy" : "Ally"}         {
+            txCharacter}FG{trackFrames[tickI] == 0 && trackClipboard == 0 ? HEX_GRAY : trackClipboard == tickI + 1 || hovered == HIT_COPY + tickI ? HEX_HOVER : HEX_WHITE}>{
+            trackFrames[tickI] == 0 && trackClipboard > 0 ? "Paste" : "Copy"}         {
+            txCharacter}FG{hovered == HIT_HIDE + tickI ? HEX_HOVER : HEX_WHITE}>{
+            trackHidden[tickI] ? "Show" : "Hide"}         {
+            txCharacter}FG{trackFrames[tickI] == 0 ? HEX_GRAY : confirmId == HIT_DELETE + tickI ? HEX_RED : hovered == HIT_DELETE + tickI ? HEX_HOVER : HEX_WHITE}>{
+            confirmId == HIT_DELETE + tickI ? "Delete?" : "Delete"}";
     }
 
     MinWait();

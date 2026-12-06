@@ -125,7 +125,7 @@ void PasteTrack(Number t!) playervar "track - paste"
         tickK = over;
         FrameText();
         String overText! = frameText;
-        SmallMessage(player, <"Not enough spare budget! Need at least <0> (<1> frames) spare to paste.", overText, over>);
+        SmallMessage(player, $"Not enough spare budget! Need at least {overText} ({over} frames) spare to paste.");
         return;
     }
 

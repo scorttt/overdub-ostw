@@ -232,7 +232,7 @@ if (!timelineOpen)
     if (recOthers >= MAX_TOTAL_SAMPLES)
     {
         recordArmed = false;
-        SmallMessage(player, <"Recording limit reached! <0> budget for all tracks, delete a track first", BUDGET_TEXT>);
+        SmallMessage(player, $"Recording limit reached! {BUDGET_TEXT} budget for all tracks, delete a track first");
         return;
     }
 
@@ -274,7 +274,7 @@ if (!timelineOpen)
         if (punchGuides && !RetakeHeroMatches())
         {
             recordArmed = false;
-            SmallMessage(player, <"Retake cancelled, track <0> was recorded as <1>", focusedTrack + 1, trackHero[focusedTrack]>);
+            SmallMessage(player, $"Retake cancelled, track {focusedTrack + 1} was recorded as {trackHero[focusedTrack]}");
             break;
         }
 
@@ -413,7 +413,7 @@ void StopRecording() playervar "rec - stop recording"
 
     tickK = recFrames;
     FrameText();
-    SmallMessage(player, <"Track <0> saved: <1> long with <2> frames", focusedTrack + 1, frameText, recFrames>);
+    SmallMessage(player, $"Track {focusedTrack + 1} saved: {frameText} long with {recFrames} frames");
 }
 
 void FinishTake(Number t!) playervar "rec - finish take"
@@ -425,7 +425,7 @@ void FinishTake(Number t!) playervar "rec - finish take"
         trimEnd = Min(recTrimEnd, timelineFrames);
 
     if (trackHidden[t])
-        SmallMessage(player, <"Track <0> is hidden, unhide it to see its playback", t + 1>);
+        SmallMessage(player, $"Track {t + 1} is hidden, unhide it to see its playback");
 
     if (OptOn(Opt.NextTrackAfterRec) && focusedTrack == t)
     {
@@ -434,7 +434,7 @@ void FinishTake(Number t!) playervar "rec - finish take"
         if (empty.Length > 0)
         {
             SelectTrack(empty.First);
-            SmallMessage(player, <"Track <0> selected", empty.First + 1>);
+            SmallMessage(player, $"Track {empty.First + 1} selected");
         }
             
     }
@@ -472,7 +472,7 @@ if (recording)
             if (recFrames >= MAX_TRACK_SAMPLES)
                 SmallMessage(player, "Track full, recording stopped");
             else if (recOthers + recFrames >= MAX_TOTAL_SAMPLES)
-                SmallMessage(player, <"Recording limit reached: <0> across all tracks, recording stopped", BUDGET_TEXT>);
+                SmallMessage(player, $"Recording limit reached: {BUDGET_TEXT} across all tracks, recording stopped");
 
         }
     }
@@ -522,7 +522,7 @@ void ToggleRecording() playervar "rec - toggle recording"
     else if (!recordArmed && HasRecording() && Time() - recBindTime > REC_CONFIRM_TIME)
     {
         recBindTime = Time();
-        SmallMessage(player, <"Replaces track <0>, press again to confirm", focusedTrack + 1>);
+        SmallMessage(player, $"Replaces track {focusedTrack + 1}, press again to confirm");
     }
     else
     {

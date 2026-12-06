@@ -11,7 +11,7 @@ rule: "Initial Global"
     // workshop settings used more than once. the others are read where they're used
     BUDGET_TEXT = WorkshopSettingInteger("A. Recording", "Length Budget For All Tracks (Minutes)", TOTAL_MINUTES_MAX, 1, TOTAL_MINUTES_MAX, 1); // whole minutes, read as text below
     MAX_TOTAL_SAMPLES = BUDGET_TEXT * FRAMES_PER_MINUTE;
-    BUDGET_TEXT = <"<0>:00.00", BUDGET_TEXT>;
+    BUDGET_TEXT = $"{BUDGET_TEXT}:00.00";
     MAX_TRACK_SAMPLES = Min(Near(WorkshopSettingReal("A. Recording", "Length Budget Per Track (Minutes)", TRACK_MINUTES_MAX, 0.5, TRACK_MINUTES_MAX, 2) * FRAMES_PER_MINUTE), MAX_TOTAL_SAMPLES);
     CORRECT_LEAD = WorkshopSettingInteger("B. Bot Timing", "Bot Position And Aim Lead (Frames)", 7, 0, 15, 0);
     BUTTON_LEAD = Min(WorkshopSettingInteger("B. Bot Timing", "Bot Input Lead (Frames, At Most The Position Lead)", 6, 0, 15, 1), CORRECT_LEAD);

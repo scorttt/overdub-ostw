@@ -64,9 +64,9 @@ if (!optLabelsFresh)
     for (tickI = 0; tickI < OPT_KIND.Length; tickI++)
     {
         if (OPT_KIND[tickI] <= OptKind.Radio)
-            optLabels[tickI] = <"<0> <1>", CheckBox(opts[OPT_VAR[tickI]] == OPT_ARG[tickI]), OPT_LABEL[tickI]>;
+            optLabels[tickI] = $"{CheckBox(opts[OPT_VAR[tickI]] == OPT_ARG[tickI])} {OPT_LABEL[tickI]}";
         else if (OPT_KIND[tickI] == OptKind.Group)
-            optLabels[tickI] = <"<0> <1>", OPT_LABEL[tickI], expandedOpt == tickI ? "−" : "+">;
+            optLabels[tickI] = $"{OPT_LABEL[tickI]} {expandedOpt == tickI ? "−" : "+"}";
         else
             optLabels[tickI] = OPT_LABEL[tickI];
     }
@@ -101,7 +101,7 @@ void CreateOptionTexts()
     {
         CreateInWorldText(
             VisibleTo:      OptionsShown() && optVisID.Contains(Once(tickI)) ? player : null,
-            Header:         <"<0>: <1>", Once(OPT_LABEL[tickI]), SliderValue(Once(tickI))>,
+            Header:         $"{Once(OPT_LABEL[tickI])}: {SliderValue(Once(tickI))}",
             Position:       RenderPosOf(Once(OPT_COL_X[OPT_COL[tickI]]), local.optY[Once(tickI)] + OPT_SLIDER_LABEL_Y),
             Scale:          OPT_SCALE * 0.9,
             TextColor:      Color.White,

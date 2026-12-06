@@ -310,7 +310,7 @@ if (EntityExists(botOwner))
             botNamed = !botNamed;
 
             if (botNamed)
-                StartForcingDummyBotName(player, <"Track <0>", botTrack + 1>);
+                StartForcingDummyBotName(player, $"Track {botTrack + 1}");
             else
                 StopForcingDummyBotName(player);
         }
