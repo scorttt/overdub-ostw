@@ -327,8 +327,7 @@ void ActivateCtrl(Number | Ctrl ctrl) playervar "tl - selection handler"
             heroSwapPos = PosOf();
             heroSwapFacing = Facing();
             heroSwapping = true;
-            SetAllowedHeroes(player, AllowedHeroes() - HeroOf());
-            ResetHeroAvailability();
+            SendToHeroSelect();
             break;
         case Ctrl.Team:
             ToggleTrackTeam(focusedTrack);
@@ -383,7 +382,7 @@ rule: "restore pos after hero swap"
 Event.OngoingPlayer
 if (heroSwapping)
 {
-    WaitUntil(HasSpawned() && IsAlive(), 99999);
+    WaitUntilSpawned();
 
     TeleportFacing(heroSwapPos, heroSwapFacing);
     ApplyMovementState();
